@@ -1,0 +1,23 @@
+name: checagem
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  sintaxe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Python
+        run: python -m py_compile retrospectiva.py coleta/extras.py coleta/wrapped.py
+      - name: Node
+        run: node --check render/gravar.mjs && node --check render/som.mjs
+      - name: Coleta vazia avisa e sai
+        run: |
+          mkdir -p /tmp/vazio/.claude
+          set +e; python coleta/extras.py --saida /tmp/x.json --home /tmp/vazio; c=$?; set -e
+          test "$c" = 3

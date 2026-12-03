@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minha retrospectiva com Claude</title>
+<style>
+/*__FONTES__*/
+:root{
+  --bg:#05070a;--ivory:#fcfcfc;--paper:#fcfcfc;--ink:#000000;
+  --clay:#EE591B;--kraft:#D4A27F;--manilla:#EBDBBC;--olive:#788C5D;--sky:#6A9BCC;--fig:#C46686;--heather:#CBCADB;
+  --ac:#EBDBBC;
+  --serif:'Jakarta',system-ui,sans-serif;
+  --sans:'Jakarta','Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#090908;overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+body{display:flex;align-items:center;justify-content:center;font-family:var(--sans);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#wrap{position:relative;width:1080px;height:1920px;transform-origin:center center;flex:none}
+#stage{position:absolute;inset:0;overflow:hidden;border-radius:44px;background:#05070a;color:var(--ivory)}
+#stage.nogl{background:radial-gradient(900px 500px at 50% -6%,#EE591B 0,#7A2E1E 38%,transparent 70%),radial-gradient(900px 520px at 50% 106%,#EBDBBC 0,#EE591B 30%,#7A2E1E 50%,transparent 74%),var(--bg)}
+body.shot #stage{border-radius:0}
+body.shot{cursor:none}
+#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
+#grain{position:absolute;inset:0;background-image:var(--grain);background-size:256px 256px;opacity:.55;mix-blend-mode:overlay;pointer-events:none;z-index:60}
+#cards{position:absolute;inset:0;z-index:10}
+.card{position:absolute;inset:0;display:none;transform-origin:50% 45%}
+.card.vis{display:block}
+svg{display:block;overflow:visible}
+
+/* tipografia */
+.d{font-family:var(--serif);font-weight:400;font-variation-settings:'opsz' var(--o,144),'wght' var(--w,600),'SOFT' var(--s,0);letter-spacing:-.022em;line-height:1.02}
+.num{font-family:var(--serif);font-weight:400;font-variation-settings:'opsz' 144,'wght' var(--w,900),'SOFT' var(--s,100);letter-spacing:-.04em;line-height:1;font-feature-settings:'lnum' 1}
+.d i,.num i,.it{font-style:italic}
+.lbl{font-family:var(--mono);font-size:27px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--ac)}
+.cap{font-family:var(--sans);font-size:40px;line-height:1.34;color:rgba(250,249,245,.8);text-shadow:0 2px 26px rgba(19,18,17,.95),0 0 70px rgba(19,18,17,.9)}
+.cap b{color:var(--ivory);font-weight:600}
+.c{position:absolute;left:70px;right:70px;text-align:center}
+.pillcap{display:inline-block;padding:24px 44px;border-radius:44px;background:rgba(19,18,17,.84);border:2.5px solid rgba(235,219,188,.34);font-size:37px;line-height:1.32;color:rgba(250,249,245,.9)}
+.ac{color:var(--ac)}
+.iv{color:var(--ivory)}
+.ln{display:block;overflow:hidden;padding:.1em .08em .17em;margin:-.1em -.08em -.17em}
+.ln.i{display:inline-block;vertical-align:top}
+.ln>span{display:inline-block;will-change:transform}
+[data-a],[data-from]{will-change:transform}
+
+/* topo */
+#chrome{position:absolute;left:0;right:0;top:0;height:170px;z-index:70;pointer-events:none}
+#bars{position:absolute;left:36px;right:36px;top:34px;display:flex;gap:7px}
+#bars i{flex:1;height:5px;border-radius:3px;background:rgba(250,249,245,.24);overflow:hidden;position:relative}
+#bars i b{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(250,249,245,.96);border-radius:3px}
+#chrome .row{position:absolute;left:40px;right:40px;top:64px;display:flex;align-items:center;justify-content:space-between}
+.chip{display:flex;align-items:center;gap:14px;height:62px;padding:0 26px 0 18px;border-radius:31px;background:rgba(19,18,17,.62);border:1.5px solid rgba(250,249,245,.16);font-family:var(--mono);font-size:23px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--ivory)}
+.ibtn{width:62px;height:62px;border-radius:31px;display:flex;align-items:center;justify-content:center;background:rgba(19,18,17,.62);border:1.5px solid rgba(250,249,245,.16);color:var(--ivory);pointer-events:auto}
+
+/* papel */
+.paper{background:var(--paper);color:var(--ink);position:relative;box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 70px 130px rgba(0,0,0,.55),0 16px 36px rgba(0,0,0,.42)}
+.paper::after{content:'';position:absolute;inset:0;border-radius:inherit;background-image:var(--grain);background-size:256px 256px;mix-blend-mode:multiply;opacity:.7;pointer-events:none}
+.paper .lbl{color:var(--ink)}
+
+/* odômetro */
+.odo{display:inline-flex;align-items:flex-start;line-height:.84}
+.oc{display:inline-block;height:.84em;overflow:hidden;margin-bottom:-.06em}
+.os{display:block;will-change:transform}
+.os i{display:block;height:.84em;font-style:normal;text-align:center}
+.op{display:inline-block}
+
+/* terminal da abertura */
+.term{position:absolute;left:54px;right:54px;top:520px;border-radius:34px;background:#1c1b19;border:2px solid #34322d;box-shadow:0 60px 140px rgba(0,0,0,.6),0 0 120px rgba(0,125,255,.14);overflow:hidden}
+.tbar{height:82px;background:#262522;display:flex;align-items:center;gap:14px;padding:0 32px;font-family:var(--mono);font-size:26px;color:#8f8d86}
+.tbar i{width:24px;height:24px;border-radius:12px;background:#3d3b36}
+.tbar span{margin-left:auto;margin-right:auto;padding-right:100px}
+.tbody{padding:52px 52px 70px;min-height:700px;font-family:var(--mono);font-size:38px;line-height:1.7;color:#e8e6dc}
+.tbody .cmd{font-size:54px;font-weight:600;color:var(--ivory);line-height:1.5;margin-bottom:26px}
+.tbox{border:2.5px solid var(--clay);border-radius:20px;padding:30px 34px;margin-bottom:44px;display:flex;align-items:center;gap:20px;color:var(--ivory);font-size:38px}
+.tbox b{font-weight:600}
+.tbox span{color:#8f8d86;margin-left:auto}
+.tl{white-space:nowrap;overflow:hidden}
+.tl .cl{color:var(--clay)}
+.tl.ok{color:#a9bd8f}
+.cur{display:inline-block;width:26px;height:58px;background:var(--ivory);vertical-align:-10px;margin-left:6px}
+
+/* abertura */
+.lock2{display:flex;align-items:flex-start;white-space:nowrap}
+.zero{display:inline-block;margin:.1em 0 0 .055em}
+
+/* o primeiro pedido */
+.composer{position:absolute;left:76px;right:76px;top:870px;min-height:500px;border-radius:56px;padding:60px 60px 170px}
+.ctext{font-family:var(--serif);font-variation-settings:'opsz' 60,'wght' 480,'SOFT' 30;line-height:1.16;letter-spacing:-.012em;color:var(--ink);min-height:1.2em;text-align:left}
+.caret{display:inline-block;width:5px;height:.95em;background:var(--clay);vertical-align:-.12em;margin-left:5px;border-radius:3px}
+.cbar{position:absolute;left:58px;right:48px;bottom:46px;display:flex;align-items:center;justify-content:space-between}
+.cchip{display:flex;align-items:center;gap:14px;font-family:var(--sans);font-size:34px;font-weight:500;color:rgba(26,25,21,.62)}
+.send{width:104px;height:104px;border-radius:30px;background:var(--clay);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,125,255,.45)}
+
+/* presença */
+.cal{position:absolute;left:110px;top:870px;width:860px;height:640px}
+.cal .m{position:absolute;font-family:var(--mono);font-size:20px;letter-spacing:.16em;color:rgba(250,249,245,.5)}
+.dot{position:absolute;width:18px;height:18px;border-radius:50%;background:rgba(250,249,245,.13)}
+.dot.l1{background:#1d5fc4;box-shadow:0 0 10px rgba(29,95,196,.7)}
+.dot.l2{background:#2f9bff;box-shadow:0 0 14px rgba(0,125,255,.95),0 0 30px rgba(0,125,255,.45)}
+.dot.l3{background:#f2f7ff;box-shadow:0 0 12px #cfe3ff,0 0 26px rgba(0,125,255,1),0 0 52px rgba(0,125,255,.6)}
+.dot.st::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2.5px solid var(--ivory);opacity:var(--ro,0);transform:scale(var(--rs,1.6))}
+.dot.big{display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--mono);font-weight:600;color:rgba(250,249,245,.42);background:rgba(250,249,245,.05);box-shadow:inset 0 0 0 2px rgba(250,249,245,.13)}
+.dot.big.fora{color:rgba(250,249,245,.16);background:none;box-shadow:inset 0 0 0 2px rgba(250,249,245,.06)}
+.dot.big.l1{color:var(--ink);background:#1d5fc4;box-shadow:0 0 22px rgba(212,162,127,.55)}
+.dot.big.l2{color:var(--ink);background:#2f9bff;box-shadow:0 0 26px rgba(0,125,255,.9),0 0 60px rgba(0,125,255,.4)}
+.dot.big.l3{color:var(--ink);background:#f2f7ff;box-shadow:0 0 20px #cfe3ff,0 0 46px rgba(0,125,255,1),0 0 90px rgba(0,125,255,.6)}
+.dot.big.st::after{inset:-8px;border-width:3.5px}
+.dot.big em{position:absolute;left:0;right:0;top:-24px;text-align:center;font-style:normal;font-size:16px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:rgba(250,249,245,.6)}
+
+/* quiz */
+.pill{position:relative;height:156px;border-radius:78px;border:3px solid var(--ac);background:rgba(19,18,17,.78);color:var(--ivory);display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:30px}
+.pill .num{font-size:84px;--w:800}
+.pill small{font-family:var(--sans);font-size:34px;font-weight:500;opacity:.7}
+.pill .ok{position:absolute;right:42px;top:39px;width:76px;height:76px;border-radius:38px;background:var(--ink);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.3)}
+.pill.pick{background:var(--ac);color:var(--ink)}
+.pill.right{background:var(--clay);border-color:var(--clay);color:var(--ink)}
+.pill.right .ok{opacity:1;transform:scale(1)}
+.pill.dim{opacity:.34}
+#toque{position:absolute;width:130px;height:130px;border-radius:65px;border:6px solid var(--ivory);opacity:0;pointer-events:none;z-index:40}
+
+/* carta do modelo e da personalidade */
+.flip{position:absolute;perspective:2200px}
+.fi{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:44px;overflow:hidden}
+.face.back{transform:rotateY(180deg);background:#0058bb;box-shadow:0 70px 130px rgba(0,0,0,.55)}
+.face.back .bd{position:absolute;inset:26px;border:3px solid rgba(250,249,245,.7);border-radius:26px}
+.holo{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.85) 42%,rgba(203,202,219,.8) 47%,rgba(106,155,204,.5) 52%,rgba(196,102,134,.42) 57%,transparent 70%);background-size:320% 100%;pointer-events:none;z-index:0}
+.cv{overflow:hidden}
+.tab{position:absolute;right:0;top:0;bottom:0;width:86px;background:linear-gradient(180deg,#0058bb,#007dff 45%,#4da3ff 75%,#cfe3ff);display:flex;align-items:center;justify-content:center}
+.tab span{transform:rotate(90deg);white-space:nowrap;font-family:var(--mono);font-size:25px;letter-spacing:.3em;font-weight:700;color:var(--ink)}
+.mstat{display:flex;gap:56px;justify-content:flex-start}
+.mstat div span{display:block;font-family:var(--mono);font-size:19px;letter-spacing:.16em;color:rgba(26,25,21,.6)}
+.mstat div b{display:block;font-family:var(--serif);font-variation-settings:'opsz' 144,'wght' 760,'SOFT' 60;font-size:66px;letter-spacing:-.03em;font-weight:400;margin-top:4px}
+.mrow{display:flex;align-items:baseline;gap:24px;padding:20px 0;border-top:2px solid rgba(250,249,245,.16)}
+.mrow .r{font-size:58px;width:60px;color:var(--ac)}
+.mrow .n{font-size:58px;color:var(--ivory);--w:560}
+.mrow .p{margin-left:auto;font-family:var(--mono);font-size:32px;color:rgba(250,249,245,.75)}
+
+/* skills */
+.cov{position:absolute;box-shadow:0 30px 60px rgba(0,0,0,.5),0 6px 14px rgba(0,0,0,.4);border-radius:16px}
+.cov svg{border-radius:16px}
+.srow{display:flex;align-items:center;gap:26px;height:122px;border-top:2px solid rgba(250,249,245,.14)}
+.srow .r{font-size:66px;width:64px;color:var(--ac);--w:760}
+.srow .nm{font-family:var(--mono);font-size:44px;font-weight:500;color:var(--ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:548px}
+.srow .v{margin-left:auto;font-family:var(--mono);font-size:32px;color:var(--ac)}
+.srow svg{border-radius:10px}
+
+/* recibo */
+.slot{position:absolute;left:150px;right:150px;top:566px;height:26px;border-radius:13px;background:#050505;box-shadow:0 2px 0 rgba(250,249,245,.14),inset 0 6px 10px #000;z-index:3}
+.recwrap{position:absolute;left:190px;width:700px;top:579px;height:1300px;overflow:hidden;z-index:2}
+.rshadow{filter:drop-shadow(0 40px 50px rgba(0,0,0,.55))}
+.rec{padding:56px 54px 90px;font-family:var(--mono);font-size:29px;line-height:1.3;color:var(--ink);will-change:transform}
+.rec .h{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:34px;letter-spacing:.14em}
+.rec .s{text-align:center;font-size:23px;color:rgba(26,25,21,.6);margin-top:10px}
+.rec hr{border:0;border-top:3px dashed rgba(26,25,21,.45);margin:30px 0}
+.rr{display:flex;align-items:baseline;gap:10px;margin:17px 0}
+.rr i{flex:1;border-bottom:3px dotted rgba(26,25,21,.35);transform:translateY(-6px)}
+.rr b{font-weight:700}
+.rtot{display:flex;justify-content:space-between;align-items:baseline}
+.rtot b{font-family:var(--serif);font-variation-settings:'opsz' 144,'wght' 860,'SOFT' 80;font-weight:400;font-size:84px;letter-spacing:-.03em}
+.bar{display:flex;height:96px;gap:0;justify-content:center;margin-top:34px}
+.bar i{background:var(--ink);margin-right:4px}
+.stamp{position:absolute;right:44px;bottom:92px;border:6px solid var(--clay);color:var(--clay);border-radius:16px;padding:8px 20px;font-family:var(--mono);font-weight:700;font-size:38px;letter-spacing:.14em;mix-blend-mode:multiply;z-index:4}
+
+/* maior dia */
+.folha{position:absolute;left:290px;top:390px;width:500px;height:580px}
+.folha .pg{position:absolute;inset:0;border-radius:40px;overflow:hidden}
+.folha .top{height:128px;background:#0058bb;color:var(--ivory);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:28px;letter-spacing:.2em;font-weight:600;text-transform:uppercase;position:relative;z-index:2}
+.folha .top::before,.folha .top::after{content:'';position:absolute;top:-18px;width:26px;height:64px;border-radius:13px;background:var(--ink)}
+.folha .top::before{left:110px}.folha .top::after{right:110px}
+.folha .n{font-size:340px;text-align:center;color:var(--ink);line-height:1.28}
+.st3{display:flex;justify-content:center;gap:0}
+.st3 div{width:310px;text-align:center}
+.st3 b{display:block;font-family:var(--serif);font-variation-settings:'opsz' 144,'wght' 860,'SOFT' 100;font-weight:400;font-size:var(--sf,112px);letter-spacing:-.04em;color:var(--ivory);line-height:1.05}
+.st3 span{display:block;margin-top:10px}
+
+/* carta da personalidade */
+.tarot .in{position:absolute;inset:24px;border:3px solid var(--ink);border-radius:26px}
+.tarot .nm{position:absolute;left:40px;right:40px;top:752px;text-align:center;color:var(--ink);--w:780;--s:60}
+
+/* nota */
+.letter{position:absolute;left:86px;top:330px;width:908px;height:1260px;border-radius:14px;padding:76px 76px}
+.letter .tx{font-family:var(--serif);font-variation-settings:'opsz' 40,'wght' 430,'SOFT' 40;line-height:1.38;letter-spacing:-.008em;color:var(--ink);white-space:pre-wrap}
+
+/* resumo */
+.poster{position:absolute;left:76px;top:196px;width:928px;height:1560px;border-radius:44px;padding:64px 66px}
+.prow{display:flex;justify-content:space-between;align-items:baseline;padding:25px 0;border-top:2.5px solid rgba(26,25,21,.14)}
+.prow span{font-family:var(--mono);font-size:25px;letter-spacing:.13em;text-transform:uppercase;color:rgba(26,25,21,.6)}
+.prow b{font-family:var(--serif);font-variation-settings:'opsz' 144,'wght' 640,'SOFT' 30;font-weight:400;font-size:58px;letter-spacing:-.025em;color:var(--ink);text-align:right;max-width:560px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* compartilhar: o botão do pôster, a folha com os cartões e o aviso */
+#chrome .btns{display:flex;gap:14px}
+.cta{position:absolute;left:0;right:0;top:1786px;display:flex;justify-content:center;z-index:65;opacity:0;pointer-events:none;transition:opacity .45s}
+.cta.on{opacity:1;pointer-events:auto}
+.cta button,.sbar button{display:flex;align-items:center;gap:18px;height:100px;padding:0 52px;border-radius:50px;border:0;font-family:var(--sans);font-size:36px;font-weight:600;cursor:pointer}
+.cta button{background:var(--ivory);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+#sheet{position:absolute;inset:0;z-index:90;background:rgba(14,13,12,.95);display:none;flex-direction:column;align-items:center;padding:140px 80px 0}
+#sheet.on{display:flex}
+#sheet h2{font-family:var(--serif);font-weight:400;font-variation-settings:'opsz' 144,'wght' 600;font-size:96px;letter-spacing:-.022em;line-height:1.02;color:var(--ivory);text-align:center}
+#sheet h2 i{color:var(--ac)}
+#sheet .sub{font-size:34px;line-height:1.36;color:rgba(250,249,245,.72);margin:24px 0 50px;text-align:center}
+#sheet .grid{display:grid;grid-template-columns:repeat(2,340px);gap:34px 40px}
+.th{position:relative;width:340px;height:604px;border-radius:26px;overflow:hidden;background:#24221f;border:0;padding:0;cursor:pointer;box-shadow:0 24px 60px rgba(0,0,0,.5);color:var(--ivory)}
+.th img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.th .nm{position:absolute;left:0;right:0;bottom:0;padding:40px 0 18px;background:linear-gradient(rgba(14,13,12,0),rgba(14,13,12,.9));font-family:var(--mono);font-size:22px;letter-spacing:.14em;text-transform:uppercase}
+.th .ld{position:absolute;left:0;right:0;top:46%;font-family:var(--mono);font-size:22px;letter-spacing:.14em;color:rgba(250,249,245,.5)}
+.th.ok::after{content:'salvo';position:absolute;right:18px;top:18px;padding:8px 16px;border-radius:20px;background:var(--clay);color:var(--ink);font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.sbar{display:flex;gap:24px;margin-top:52px}
+.sbar .pri{background:var(--clay);color:var(--ink)}
+.sbar .sec{background:transparent;color:var(--ivory);border:2.5px solid rgba(250,249,245,.3)}
+.sbar button:disabled{opacity:.4;cursor:default}
+#sheet .err{display:none;max-width:860px;margin-top:40px;font-size:32px;line-height:1.36;color:#F3C6D3;text-align:center}
+#toast{position:absolute;left:50%;top:170px;transform:translateX(-50%);padding:20px 38px;border-radius:40px;background:rgba(19,18,17,.9);border:1.5px solid rgba(250,249,245,.2);font-size:32px;color:var(--ivory);z-index:95;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+
+/* junção */
+.win{position:absolute;width:50px;height:40px;border:3px solid rgba(250,249,245,.85);border-radius:8px;background:rgba(19,18,17,.55)}
+.win::before{content:'';position:absolute;left:6px;top:6px;width:14px;height:4px;background:rgba(250,249,245,.85);border-radius:2px}
+.win.ult{background:var(--clay);border-color:var(--clay)}
+.win.ult::before{background:var(--ink)}
+.pagina{position:absolute;left:150px;right:150px;top:1160px;height:440px;border-radius:28px;padding:54px 60px;display:flex;flex-direction:column;gap:18px}
+.pagina i{display:block;height:14px;border-radius:7px;background:rgba(26,25,21,.72);transform-origin:0 50%}
+.pagina b{display:block;height:14px}
+.balao{padding:26px 56px 38px;border-radius:60px 60px 60px 0;font-family:var(--serif);font-variation-settings:'opsz' 144,'wght' 760,'SOFT' 60;font-size:104px;letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+.pontos{position:absolute;left:86px;top:1090px;width:909px;display:flex;flex-direction:column;gap:0}
+.pontos i{display:block;height:9px;background:radial-gradient(circle,#FAF9F5 2.6px,transparent 3.1px) 0 0/9px 9px}
+.carimbo{padding:24px 54px 36px;border-radius:28px;font-family:var(--serif);font-variation-settings:'opsz' 144,'wght' 900,'SOFT' 100;font-size:118px;letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+
+/* tema VAMOO AI: sem itálico, título 500 com tracking fechado, número 800 */
+.d{font-variation-settings:'wght' var(--w,560);letter-spacing:-.045em;line-height:1.04}
+.num{font-variation-settings:'wght' 800;letter-spacing:-.055em;font-feature-settings:'tnum' 1}
+.d i,.num i,.it{font-style:normal}
+.d.it,.d i{font-variation-settings:'wght' 400}
+#grain{opacity:.32}
+.paper::after{opacity:.28}
+.lbl{color:#9cc8ff}
+.paper .lbl{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="fx" width="540" height="960"></canvas>
+  <div id="cards"></div>
+  <div id="grain"></div>
+</div></div>
+<script>
+const D = /*__DADOS__*/null;
+const Q = new URLSearchParams(location.search);
+const CAP = Q.has('capture'), INTRO = Q.has('intro');
+if (CAP) document.body.classList.add('shot');
+
+/* ---------- utilidades ---------- */
+const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MES3 = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const fmt = n => Math.round(n).toLocaleString('pt-BR');
+const dec = n => (Math.round(n * 10) / 10).toLocaleString('pt-BR', {maximumFractionDigits: 1});
+const dia = iso => { const [, m, d] = iso.split('-').map(Number); return d + ' de ' + MES[m - 1]; };
+const diaC = iso => { const [, m, d] = iso.split('-').map(Number); return d + ' ' + MES3[m - 1]; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+// 65000000000 -> {v: 65, d: 0, s: '65', un: 'bilhões', ab: 'bi'}; abaixo de 10 da unidade, uma casa: 7,2 bilhões
+const tok = n => {
+  for (const [u, um, uns, ab] of [[1e9, 'bilhão', 'bilhões', 'bi'], [1e6, 'milhão', 'milhões', 'mi'], [1e3, 'mil', 'mil', 'mil']]) if (n >= u * .9995) {
+    const a = n / u, v = a < 9.95 ? Math.round(a * 10) / 10 : Math.round(a), d = v % 1 ? 1 : 0;
+    return {v, d, s: d ? dec(v) : fmt(v), un: v < 2 ? um : uns, ab};
+  }
+  return {v: Math.round(n), d: 0, s: fmt(n), un: '', ab: ''};
+};
+const tokC = n => { const t = tok(n); return t.s + (t.ab ? ' ' + t.ab : ''); };
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const E = {
+  out: x => 1 - Math.pow(1 - x, 3),
+  expo: x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x),
+  back: x => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+  soft: x => { const c1 = .9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+  inout: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+};
+function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function hashStr(s) { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const INK = '#000000', PAPER = '#fcfcfc', CLAY = '#EE591B';
+
+/* grão de papel */
+(function () {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'), im = x.createImageData(256, 256), r = rnd(42);
+  for (let i = 0; i < im.data.length; i += 4) { const v = r() * 255 | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 34; }
+  x.putImageData(im, 0, 0);
+  document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`);
+})();
+
+/* a faísca */
+function sparkLines(size, color, rays = 12, seed = 9, w = .13, inner = 0) {
+  const r = rnd(seed), R = size / 2; let s = '';
+  for (let i = 0; i < rays; i++) {
+    const a = (i / rays) * Math.PI * 2 + (r() - .5) * .16, L = R * (0.72 + r() * 0.28);
+    s += `<line x1="${(Math.cos(a) * R * inner).toFixed(1)}" y1="${(Math.sin(a) * R * inner).toFixed(1)}" x2="${(Math.cos(a) * L).toFixed(1)}" y2="${(Math.sin(a) * L).toFixed(1)}" stroke="${color}" stroke-width="${(size * w * (0.8 + r() * 0.4)).toFixed(1)}" stroke-linecap="round"/>`;
+  }
+  return s;
+}
+const spark = (size, color, rays, seed, w, inner) => `<svg width="${size}" height="${size}" viewBox="${-size / 2} ${-size / 2} ${size} ${size}">${sparkLines(size, color, rays, seed, w, inner)}</svg>`;
+const pauseIco = `<svg width="20" height="24" viewBox="0 0 20 24"><rect x="1" y="1" width="6" height="22" rx="2" fill="currentColor"/><rect x="13" y="1" width="6" height="22" rx="2" fill="currentColor"/></svg>`;
+const checkIco = c => `<svg width="40" height="40" viewBox="0 0 38 38"><path d="M8 20 l7 7 l15 -16" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* formas à mão */
+function blob(seed, r = 80, n = 9) {
+  const g = rnd(seed), p = [];
+  for (let i = 0; i < n; i++) { const a = i / n * 6.2832, rr = r * (.8 + .36 * g()); p.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+  let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
+    d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d + 'Z';
+}
+const ST = (w = 9, c = INK) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const EMB = {
+  forja: () => `<rect x="-68" y="-52" width="136" height="104" rx="18" ${ST()}/><path d="M-40 -16 L-16 4 L-40 24" ${ST()}/><path d="M0 26 H34" ${ST()}/>`,
+  lupa: () => `<circle cx="-12" cy="-12" r="44" ${ST()}/><path d="M21 21 L64 64" ${ST(14)}/><path d="M-36 -16 A26 26 0 0 1 -14 -38" ${ST(6)}/>`,
+  caneta: () => `<path d="M0 -78 L40 6 L20 60 H-20 L-40 6 Z" ${ST()}/><path d="M0 -76 V2" ${ST(6)}/><circle cx="0" cy="14" r="9" fill="${INK}"/><path d="M-28 78 H28" ${ST()}/>`,
+  biblioteca: () => `<rect x="-66" y="-46" width="30" height="106" rx="5" ${ST()}/><rect x="-28" y="-66" width="32" height="126" rx="5" ${ST()}/><g transform="rotate(14 40 10)"><rect x="24" y="-40" width="30" height="100" rx="5" ${ST()}/></g><path d="M-80 62 H80" ${ST()}/>`,
+  regencia: () => { let s = ''; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 - 1.5708, x = (Math.cos(a) * 64).toFixed(1), y = (Math.sin(a) * 64).toFixed(1); s += `<path d="M0 0 L${x} ${y}" ${ST(6)}/><circle cx="${x}" cy="${y}" r="11" fill="${INK}"/>`; } return s + `<circle r="21" fill="${PAPER}" stroke="${INK}" stroke-width="9"/>`; },
+  planta: () => `<rect x="-66" y="-66" width="132" height="132" rx="10" ${ST()}/><path d="M-66 -8 H12 V66 M12 -8 V-66 M12 28 H66" ${ST(6)}/><path d="M-40 28 A24 24 0 0 1 -16 52" ${ST(5)}/>`,
+  madrugada: () => `<path d="M22 -68 A66 66 0 1 0 68 22 A52 52 0 0 1 22 -68 Z" ${ST()}/><path d="M56 -62 v22 M45 -51 h22" ${ST(6)}/><path d="M78 -18 v12 M72 -12 h12" ${ST(5)}/>`,
+  primeiraluz: () => { let s = `<path d="M-80 34 H80" ${ST()}/><path d="M-44 34 A44 44 0 0 1 44 34" ${ST()}/><path d="M-48 60 H48 M-22 82 H22" ${ST(6)}/>`; for (let i = 0; i < 5; i++) { const a = Math.PI + (i + 1) / 6 * Math.PI, c = Math.cos(a), n = Math.sin(a); s += `<path d="M${(c * 60).toFixed(1)} ${(34 + n * 60).toFixed(1)} L${(c * 82).toFixed(1)} ${(34 + n * 82).toFixed(1)}" ${ST(7)}/>`; } return s; },
+  caixa: () => { let s = ''; [-48, 0, 48].forEach((y, j) => [-48, 0, 48].forEach((x, i) => { const k = (i + j * 2) % 3; s += k === 0 ? `<circle cx="${x}" cy="${y}" r="15" ${ST(7)}/>` : k === 1 ? `<rect x="${x - 14}" y="${y - 14}" width="28" height="28" rx="4" ${ST(7)}/>` : `<path d="M${x} ${y - 16} L${x + 16} ${y + 13} H${x - 16} Z" ${ST(7)}/>`; })); return s; },
+  maratona: () => `<rect x="-78" y="-48" width="156" height="96" rx="48" ${ST()}/><rect x="-48" y="-18" width="96" height="36" rx="18" ${ST(6)}/><path d="M0 18 V48" ${ST(6)}/>`,
+  tirocurto: () => `<path d="M14 -80 L-40 8 H-4 L-16 80 L42 -14 H6 Z" ${ST()}/>`,
+  papolongo: () => `<path d="M-72 -58 H72 V28 H-8 L-44 66 V28 H-72 Z" ${ST()}/><path d="M-44 -28 H44 M-44 0 H22" ${ST(6)}/>`,
+  opus: () => { let s = ''; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, c = Math.cos(a), n = Math.sin(a); s += `<path d="M${(c * 36).toFixed(1)} ${(n * 36).toFixed(1)} L${(c * (i % 2 ? 58 : 70)).toFixed(1)} ${(n * (i % 2 ? 58 : 70)).toFixed(1)}" ${ST(8)}/>`; } for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; s += `<circle cx="${(Math.cos(a) * 88).toFixed(1)}" cy="${(Math.sin(a) * 88).toFixed(1)}" r="3.6" fill="${INK}"/>`; } return s + `<circle r="18" fill="${INK}"/>`; },
+  sonnet: () => { let s = '', y = -76; const g = rnd(14); [4, 4, 3, 3].forEach(n => { for (let i = 0; i < n; i++) { s += `<path d="M-60 ${y} H${(20 + g() * 42).toFixed(0)}" ${ST(7)}/>`; y += 10.5; } y += 8; }); return s; },
+  haiku: () => { let s = ''; [[5, -40], [7, 0], [5, 40]].forEach(([n, y]) => { for (let i = 0; i < n; i++) s += `<circle cx="${((i - (n - 1) / 2) * 23).toFixed(1)}" cy="${y}" r="8" fill="${INK}"/>`; }); return s; },
+  fable: () => `<path d="M-74 44 Q-37 18 0 44 Q37 18 74 44 V-22 Q37 -48 0 -22 Q-37 -48 -74 -22 Z" ${ST()}/><path d="M0 -22 V44" ${ST(6)}/><g transform="translate(0,-68)">${sparkLines(44, INK, 8, 4, .16)}</g>`,
+  spark: () => sparkLines(150, INK, 12, 9, .12),
+};
+const emb = (id, size, col = CLAY, seed = 5) => `<svg width="${size}" height="${size}" viewBox="-110 -110 220 220"><path d="${blob(seed + hashStr(id) % 40, 78)}" fill="${col}" transform="translate(9,7)"/>${(EMB[id] || EMB.spark)()}</svg>`;
+const modelEmb = nome => { const n = nome.toLowerCase(); return ['opus', 'sonnet', 'haiku', 'fable'].find(k => n.includes(k)) || 'spark'; };
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const PERS = ['forja', 'lupa', 'caneta', 'biblioteca', 'regencia', 'planta', 'madrugada', 'primeiraluz', 'caixa', 'maratona', 'tirocurto', 'papolongo'];
+
+/* capas das skills */
+function cover(name, i, size, h0) {
+  const cols = [['#0058bb', PAPER], ['#4da3ff', INK], ['#cfe3ff', INK], ['#05070a', PAPER], ['#EE591B', INK], ['#e6e8ec', INK], ['#007dff', PAPER]];
+  const [bg, fg] = cols[(h0 + i) % cols.length], h = hashStr(name), k = (h0 + i * 2 + (h & 1)) % 5; let p = '';
+  if (k === 0) for (let r = 14; r <= 140; r += 15) p += `<circle cx="${60 + h % 80}" cy="${60 + (h >> 4) % 80}" r="${r}" fill="none" stroke="${fg}" stroke-width="6"/>`;
+  else if (k === 1) for (let x = -220; x <= 220; x += 26) p += `<path d="M${x} 210 L${x + 220} -10" stroke="${fg}" stroke-width="10"/>`;
+  else if (k === 2) for (let y = 28; y < 200; y += 36) for (let x = 28; x < 200; x += 36) p += `<circle cx="${x}" cy="${y}" r="${6 + ((x + y + h) % 3) * 3.5}" fill="${fg}"/>`;
+  else if (k === 3) p = `<g transform="translate(100,100) rotate(${h % 30})">${sparkLines(170, fg, 10, h % 50 + 1, .15)}</g>`;
+  else for (let y = 22; y < 200; y += 26) { let d = `M-10 ${y}`; for (let x = 10; x <= 230; x += 20) d += ` Q${x - 10} ${y + ((x / 20 | 0) % 2 ? -11 : 11)} ${x} ${y}`; p += `<path d="${d}" fill="none" stroke="${fg}" stroke-width="6" stroke-linecap="round"/>`; }
+  return `<svg class="cv" width="${size}" height="${size}" viewBox="0 0 200 200" style="background:${bg}"><g opacity=".92">${p}</g></svg>`;
+}
+
+/* ---------- campo fluido (WebGL) ---------- */
+const PAL = {
+  brasa: ['#06204f', '#0058bb', '#007dff', '#9cc8ff', '#f2f7ff'],
+  ceu: ['#0b1230', '#1d3f8f', '#4da3ff', '#cfe3ff', '#ffffff'],
+  figo: ['#0a1a3a', '#0063cc', '#2f9bff', '#e6e8ec', '#fcfcfc'],
+  oliva: ['#071a2e', '#0a4d8c', '#3aa0ff', '#d6ebff', '#ffffff'],
+};
+const ACC = {brasa: '#9cc8ff', ceu: '#cfe3ff', figo: '#b8dcff', oliva: '#d6ebff'};
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const FX0 = {pal: 'brasa', s1: [.5, -.1, 0, .26], s2: [.5, 1.1, 0, .26], freq: 3.1, warp: .55, twist: 0, gain: 1, isl: .55};
+const fxVec = f => [...PAL[f.pal].flatMap(hex), ...f.s1, ...f.s2, f.freq, f.warp, f.twist, f.gain, f.isl];
+const cv = $('#fx');
+let gl = null, U = {};
+try { gl = cv.getContext('webgl', {preserveDrawingBuffer: true, antialias: false, alpha: false}); } catch (e) { gl = null; }
+if (gl) {
+  const FS = `precision highp float;
+uniform vec2 uR;uniform float uT;uniform vec3 uP[5];uniform vec4 uS1;uniform vec4 uS2;
+uniform float uFreq;uniform float uWarp;uniform float uTwist;uniform float uGain;uniform float uIsl;uniform vec3 uPu;
+float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*noise(p);p=p*2.03+vec2(17.,9.);a*=.5;}return s;}
+float src(vec2 uv,vec4 S,float ph){
+  vec2 p=(uv-S.xy)*vec2(1.,uR.y/uR.x);
+  float d0=length(p),ca=cos(uTwist*d0),sa=sin(uTwist*d0);
+  p=mat2(ca,-sa,sa,ca)*p;
+  vec2 w=vec2(fbm(p*1.25+vec2(0.,uT*.045+ph)),fbm(p*1.25+vec2(5.2,-uT*.038+ph)));
+  vec2 q=p+(w-.5)*uWarp;
+  float d=length(q);
+  float band=.5+.5*sin(6.2831*(d*uFreq-uT*.085)+2.2*fbm(q*1.5+ph));
+  float isl=mix(1.,smoothstep(.30,.60,fbm(q*2.1+vec2(ph,uT*.03))),uIsl);
+  float env=smoothstep(S.z,S.z+.2,d)*(1.-smoothstep(S.w,S.w+.36,d));
+  return pow(band,1.25)*isl*env;
+}
+vec3 ramp(float v){
+  vec3 c=vec3(.0196,.0275,.0392);
+  c=mix(c,uP[0],smoothstep(.05,.22,v));
+  c=mix(c,uP[1],smoothstep(.24,.40,v));
+  c=mix(c,uP[2],smoothstep(.46,.60,v));
+  c=mix(c,uP[3],smoothstep(.66,.80,v));
+  c=mix(c,uP[4],smoothstep(.90,.99,v));
+  return c;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uR;uv.y=1.-uv.y;
+  float v=max(src(uv,uS1,0.),src(uv,uS2,7.3))*uGain;
+  if(uPu.x>=0.){float pd=length((uv-uPu.yz)*vec2(1.,uR.y/uR.x));v=max(v,exp(-pow((pd-uPu.x*1.5)/.055,2.))*(1.-uPu.x)*.92);}
+  vec3 c=ramp(v);
+  c+=(hash(gl_FragCoord.xy)-.5)*.04;
+  gl_FragColor=vec4(c,1.);
+}`;
+  const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error('shader', gl.getProgramInfoLog(pr)); gl = null; }
+  else {
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    ['uR', 'uT', 'uP', 'uS1', 'uS2', 'uFreq', 'uWarp', 'uTwist', 'uGain', 'uIsl', 'uPu'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(U.uR, cv.width, cv.height);
+  }
+}
+if (!gl) $('#stage').classList.add('nogl');
+window.__gl = !!gl;
+function drawFx(T, v, pu) {
+  if (!gl) return;
+  gl.uniform1f(U.uT, T);
+  gl.uniform3fv(U.uP, new Float32Array(v.slice(0, 15)));
+  gl.uniform4f(U.uS1, v[15], v[16], v[17], v[18]);
+  gl.uniform4f(U.uS2, v[19], v[20], v[21], v[22]);
+  gl.uniform1f(U.uFreq, v[23]); gl.uniform1f(U.uWarp, v[24]); gl.uniform1f(U.uTwist, v[25]); gl.uniform1f(U.uGain, v[26]); gl.uniform1f(U.uIsl, v[27]);
+  gl.uniform3f(U.uPu, pu[0], pu[1], pu[2]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+/* ---------- dados ---------- */
+const ANO = D.ano, TK = D.tokens, N = D.numeros, MD = D.modelos || [], SK = D.skills || [], R = D.relogio, PS = D.personalidade, BD = D.maior_dia;
+const curto = D.fonte.desde > ANO + '-01-15';
+// de que IA é o ano: quem só usa o Codex lê "o Codex" onde estaria "o Claude"
+const FT = (TK.fontes || []).filter(f => f.tokens > 0);
+const IA = FT.length === 1 && /codex/i.test(FT[0].nome) ? 'Codex' : 'Claude';
+const cards = [];
+const C = (id, dur, o, html) => cards.push(Object.assign({id, dur, html}, o));
+const EDGES = {s1: [.5, -.1, 0, .26], s2: [.5, 1.1, 0, .26]};
+
+if (INTRO) C('intro', 5.4, {pal: 'brasa', fx: {s1: [.5, -.12, 0, .26], s2: [.5, 1.12, 0, .26], gain: .95},
+  ev: [['janela', .05], ['digita', .7, {dur: 1}], ['enter', 2.0], ['linha', 2.2], ['linha', 2.8], ['linha', 3.4], ['pronto', 4.1]]}, `
+  <div class="c lbl" style="top:410px;opacity:.8" data-a="fade" data-d=".2">nada sai do seu computador</div>
+  <div class="term" data-from="0,120,0,.96" data-d=".05" data-dur=".8">
+    <div class="tbar"><i></i><i></i><i></i><span>claude — ~/projetos</span></div>
+    <div class="tbody">
+      <div class="tbox">${spark(42, CLAY)}<b>Claude Code</b><span>~/projetos</span></div>
+      <div class="tl cmd"><span class="cl">&gt;</span> <span data-type="/claude-wrapped" data-d=".7" data-cps="15"></span><span class="cur" data-blink="1" data-until="2.0"></span></div>
+      <div class="tl" data-a="fade" data-d="2.2" data-dur=".12"><span class="cl">●</span> lendo ${fmt(D.fonte.conversas)} conversas…</div>
+      <div class="tl" data-a="fade" data-d="2.8" data-dur=".12"><span class="cl">●</span> contando tokens, skills e modelos…</div>
+      <div class="tl" data-a="fade" data-d="3.4" data-dur=".12"><span class="cl">●</span> escrevendo a sua nota…</div>
+      <div class="tl ok" data-a="fade" data-d="4.1" data-dur=".12">✓ pronto. abrindo o seu wrapped</div>
+    </div>
+  </div>`);
+
+/* ===== junção: as cenas da retrospectiva no visual do wrapped =====
+   Números: tokens, horas, palavras, paralelo, maior pedido e ações vêm do meus-numeros.json (kit);
+   pedidos, dias, sequência, recorde, relógio, modelos, skills e personalidade vêm do wrapped. */
+const X = D.extra || {}, FE = D.fecho || {};
+const g0 = (o, k, d = 0) => (o && o[k] != null ? o[k] : d);
+const KIT = {tokens: g0(X.tokens, 'total'), cache: g0(X.tokens, 'pct_cache'), saida: g0(X.tokens, 'saida'),
+  conversas: g0(X.paralelo, 'conversas'), simult: g0(X.paralelo, 'max'), horas: Math.floor(g0(X.horas, 'estimadas')),
+  palavras: g0(X.palavras, 'digitadas'), maior_chamadas: g0(X.maior_pedido, 'chamadas'), maior_tokens: g0(X.maior_pedido, 'tokens'),
+  acoes: g0(X.acoes, 'total'), bash: g0(X.acoes, 'bash'), escritos: g0(X.acoes, 'arquivos_escritos'), pastas: g0(X.acoes, 'pastas')};
+KIT.paginas = Math.floor(KIT.palavras / 300);
+const EU = FE.arroba || '', PALAVRA = (FE.palavra || '').toUpperCase(), BALAO = FE.balao || 'Maior pedido';
+// tokens sem arredondar para cima: 60,9 bi vira 60 bilhões
+const TKU = KIT.tokens >= 1e9 ? {n: Math.floor(KIT.tokens / 1e9), un: 'bilhões', ab: 'bi'} : KIT.tokens >= 1e6 ? {n: Math.floor(KIT.tokens / 1e6), un: 'milhões', ab: 'mi'} : {n: KIT.tokens, un: '', ab: ''};
+const TOKB = TKU.n;
+const tamNum = (n, a, b, c) => { const d = String(n).length + (n >= 1000 ? .4 : 0); return d > 3.9 ? c : d > 2.9 ? b : a; };
+// modelos: só os do Claude, pela parcela das respostas
+MD.splice(0, MD.length, ...(() => { const cl = (D.modelos || []).filter(m => m.msgs > 0 && !/gpt|codex/i.test(m.nome)); const t = cl.reduce((a, m) => a + m.msgs, 0) || 1; return cl.map(m => ({nome: m.nome, msgs: m.msgs, tokens: 0, pct: Math.round(m.msgs / t * 1000) / 10})); })());
+
+/* 1 · abertura */
+const Y = String(ANO);
+C('abertura', 5.8, {pal: 'brasa', fx: {s1: [.5, .425, .6, .8], s2: [.5, 2.6, 0, 0], freq: 3.4, twist: 1.2, isl: .35}, pulse: [[.6, .69, .298]], burst: [[.62, 745, 572, 18, 520]],
+  ev: [['numero', .2], ['faisca', .62], ['titulo', 1.2]]}, `
+  <div class="c lbl" style="top:236px" data-a="fade" data-d=".15">Minha retrospectiva</div>
+  <div class="c num iv" style="top:316px;font-size:610px;line-height:.82"><div style="display:inline-block;text-align:left">
+    <div class="lock2"><span class="ln i"><span data-a="mask" data-d=".2" data-dur="1.1">${Y[0]}</span></span><span class="zero" data-a="pop" data-d=".5" data-dur="1.0"><span style="display:block" data-spin="14">${spark(390, CLAY, 12, 9, .15)}</span></span></div>
+    <div class="lock2"><span class="ln i"><span data-a="mask" data-d=".34" data-dur="1.1">${Y[2]}</span></span><span class="ln i"><span data-a="mask" data-d=".46" data-dur="1.1">${Y[3]}</span></span></div>
+  </div></div>
+  <div class="c d ac" style="top:1370px;font-size:80px;white-space:nowrap" data-lines data-d="1.2" data-wg="900,560">Meu ano com <i>o Claude.</i></div>
+  <div class="c" style="top:1512px" data-a="up" data-d="1.9"><span class="pillcap">Material: <b style="color:#FAF9F5;font-weight:600">${fmt(N.pedidos)} pedidos</b><br>em ${D.dias.ativos} dias.</span></div>`);
+
+/* 2 · tokens (conta única por chamada) */
+if (KIT.tokens > 0) C('tokens', 7.2, {pal: 'brasa', fx: {s1: [.5, -.08, 0, .32], s2: [.5, 1.1, 0, .32], twist: 2.4, freq: 3.4, isl: .7, gain: 1.05}, pulse: [[2.1, .5, .432]], burst: [[2.15, 540, 830, 22, 640]],
+  ev: [['conta', .35, {dur: 1.9}], ['revela', 2.15]]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Tokens</div>
+  <div class="c d ac" style="top:404px;font-size:92px;--w:520" data-lines data-d=".15">Foram</div>
+  <div class="c" style="top:${560 + Math.round((540 - Math.round(tamNum(TOKB, 640, 460, 330) * .84)) / 2)}px;left:0;right:0;display:flex;justify-content:center"><span class="num iv odo" style="font-size:${tamNum(TOKB, 640, 460, 330)}px" data-odo="${TOKB}" data-d=".35" data-dur="1.9"></span></div>
+  <div class="c d ac it" style="top:1146px;font-size:96px;--w:520" data-lines data-d=".8">${TKU.un ? TKU.un + ' de tokens.' : 'tokens.'}</div>
+  <div class="c cap" style="top:1300px" data-a="up" data-d="2.6"><b>${dec(KIT.cache)}%</b> lidos do cache.<br><b>${fmt(Math.floor(KIT.saida / 1e6))} milhões</b> escritos pelo Claude.</div>
+  <div class="c lbl" style="top:1520px;font-size:23px;letter-spacing:.08em;text-transform:none;opacity:.75" data-a="fade" data-d="3.2">mínimo: só o histórico que ainda está no meu computador</div>`);
+
+/* 3 · relógio */
+{
+  const mx = Math.max(...R.por_hora, 1), tot = R.por_hora.reduce((a, b) => a + b, 0) || 1;
+  const faixa = {madrugada: [0, 6], 'manhã': [6, 12], tarde: [12, 18], noite: [18, 24]}[R.turno] || [0, 24];
+  const pct = Math.round(100 * R.por_hora.slice(faixa[0], faixa[1]).reduce((a, b) => a + b, 0) / tot);
+  const prep = R.turno === 'madrugada' ? 'de madrugada' : R.turno === 'manhã' ? 'de manhã' : 'à ' + R.turno;
+  const pal = (R.turno === 'noite' || R.turno === 'madrugada') ? 'ceu' : 'brasa';
+  const R0 = 214, RL = 196, len = h => 20 + RL * Math.sqrt(R.por_hora[h] / mx);
+  let rays = '', lab = '', ticks = '';
+  const mixc = (a, b, k) => '#' + hex(a).map((x, i) => Math.round((x + (hex(b)[i] - x) * k) * 255).toString(16).padStart(2, '0')).join('');
+  for (let h = 0; h < 24; h++) rays += `<line data-h="${h}" stroke="${h === R.pico ? '#EE591B' : mixc('#1b2740', ACC[pal], Math.pow(R.por_hora[h] / mx, .6))}" stroke-width="34" stroke-linecap="round"${h === R.pico ? ' style="filter:drop-shadow(0 0 18px rgba(0,125,255,.85))"' : ''}/>`;
+  for (let i = 0; i < 96; i++) { const a = i / 96 * 6.2832, r1 = i % 4 ? 462 : 452; ticks += `<line x1="${(Math.cos(a) * r1).toFixed(1)}" y1="${(Math.sin(a) * r1).toFixed(1)}" x2="${(Math.cos(a) * 470).toFixed(1)}" y2="${(Math.sin(a) * 470).toFixed(1)}" stroke="#FAF9F5" stroke-opacity="${i % 4 ? .16 : .4}" stroke-width="3" stroke-linecap="round"/>`; }
+  const tfs = R.turno === 'madrugada' ? 96 : 124;
+  [['0h', 0, -498], ['6h', 504, 0], ['12h', 0, 498], ['18h', -504, 0]].forEach(([s, x, y]) => lab += `<text x="${x}" y="${y + 11}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="30" font-weight="500" fill="#FAF9F5" fill-opacity=".6">${s}</text>`);
+  const pa = R.pico / 24 * 6.2832 - 1.5708;
+  C('relogio', 7.0, {pal, fx: {s1: [.5, -.12, 0, .26], s2: [.5, 1.15, 0, .24]}, pulse: [[2.0, .5, .594]], burst: [[2.0, 540 + Math.cos(pa) * (R0 + 20 + RL), 1140 + Math.sin(pa) * (R0 + 20 + RL), 12, 260]],
+    ev: [['raios', .7, {dur: 1.8}], ['pico', 1.5], ['faisca', 2.0]],
+    init(el, c) { c.rays = $$('line[data-h]', el); c.tk = $('.tk', el); },
+    tick(t, c) {
+      c.rays.forEach((ln, h) => { const a = h / 24 * 6.2832 - 1.5708, t0 = .7 + h * .045, e = E.soft(clamp((t - t0) / .75)), L = R0 + Math.max(0, e) * len(h), cx = Math.cos(a), sy = Math.sin(a); ln.setAttribute('x1', (cx * R0).toFixed(1)); ln.setAttribute('y1', (sy * R0).toFixed(1)); ln.setAttribute('x2', (cx * L).toFixed(1)); ln.setAttribute('y2', (sy * L).toFixed(1)); ln.style.opacity = clamp((t - t0) / .2); });
+      c.tk.style.opacity = clamp((t - .4) / .8); c.tk.style.transform = `rotate(${((1 - E.out(clamp((t - .4) / 1.6))) * -40).toFixed(2)}deg)`;
+    }}, `
+  <div class="c lbl" style="top:270px" data-a="fade" data-d=".1">Meu relógio</div>
+  <div class="c" style="top:356px;display:flex;justify-content:center;align-items:baseline;gap:30px;white-space:nowrap"><span class="num iv" style="font-size:${tfs}px;--w:820;--s:70" data-lines data-d=".15">Eu sou</span><span class="d ac it" style="font-size:${tfs}px;--w:520" data-lines data-d=".3">da ${R.turno}.</span></div>
+  <div style="position:absolute;left:40px;top:640px;width:1000px;height:1000px;border-radius:50%;background:radial-gradient(circle,${pal === 'ceu' ? 'rgba(106,155,204,.22) 0,rgba(106,155,204,.09)' : 'rgba(0,125,255,.24) 0,rgba(0,125,255,.1)'} 38%,transparent 66%)" data-a="fade" data-d=".3" data-dur="1.4"></div>
+  <svg style="position:absolute;left:0;top:600px" width="1080" height="1080" viewBox="-540 -540 1080 1080"><g class="tk" style="transform-origin:0 0">${ticks}</g>${rays}${lab}</svg>
+  <div class="c" style="top:1038px" data-a="pop" data-d="1.5" data-dur=".7"><div class="num iv" style="font-size:150px;--w:880">${R.pico}h</div><div class="lbl" style="margin-top:8px">pico</div></div>
+  <div class="c cap" style="top:1690px" data-a="up" data-d="2.6"><b>${pct}%</b> dos meus pedidos foram ${prep}.</div>`);
+}
+
+/* 4 · em paralelo */
+{
+  const n = Math.min(KIT.simult, 112), cols = 14, cell = 64, ox = Math.round((1080 - cols * cell) / 2) + 7;
+  let g = '';
+  for (let i = 0; i < n; i++) g += `<i class="win${i === n - 1 ? ' ult' : ''}" style="left:${ox + (i % cols) * cell}px;top:${Math.floor(i / cols) * cell}px" data-a="pop" data-d="${(1.4 + i * .016).toFixed(3)}" data-dur=".4"></i>`;
+  if (KIT.simult > 1) C('paralelo', 6.8, {pal: 'ceu', fx: {s1: [-.08, 1.04, 0, .32], s2: [1.08, 1.06, 0, .3], twist: 1}, pulse: [[1.3, .5, .3]],
+    ev: [['conta', .35, {dur: 1.3}], ['janelas', 1.4, {dur: 1.6}]]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Em paralelo</div>
+  <div class="c d ac" style="top:392px;font-size:88px;--w:520" data-lines data-d=".15">Cheguei a ter</div>
+  <div class="c" style="top:500px;left:0;right:0;display:flex;justify-content:center"><span class="num iv odo" style="font-size:330px" data-odo="${KIT.simult}" data-d=".35" data-dur="1.3"></span></div>
+  <div class="c d ac it" style="top:810px;font-size:66px;--w:520;white-space:nowrap" data-lines data-d=".8">conversas ao mesmo tempo.</div>
+  <div style="position:absolute;left:0;top:990px;width:1080px;height:${Math.ceil(n / cols) * cell}px">${g}</div>
+  <div class="c cap" style="top:1500px" data-a="up" data-d="3.2">No ano, foram <b>${fmt(KIT.conversas)} conversas</b> abertas.</div>
+  <div class="c lbl" style="top:1640px;font-size:23px;letter-spacing:.08em;text-transform:none;opacity:.75" data-a="fade" data-d="3.6">conversas diferentes que receberam pedido na mesma meia hora</div>`);
+}
+
+/* 5 · horas */
+if (KIT.horas >= 1) C('horas', 6.8, {pal: 'oliva', fx: {s1: [1.1, 1.02, 0, .34], s2: [-.1, .98, 0, .34], twist: 1.8, freq: 3.2, isl: .6}, pulse: [[1.85, .5, .432]], burst: [[1.9, 540, 830, 14, 520]],
+  ev: [['conta', .35, {dur: 1.6}], ['revela', 1.9]]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Tempo de uso</div>
+  <div class="c d ac" style="top:404px;font-size:84px;--w:520" data-lines data-d=".15">O Claude trabalhou</div>
+  <div class="c" style="top:${560 + Math.round((540 - Math.round(270 * .84)) / 2)}px;left:0;right:0;display:flex;justify-content:center;align-items:flex-start"><span class="num iv" style="font-size:270px;line-height:.84" data-a="fade" data-d=".35">+</span><span class="num iv odo" style="font-size:270px" data-odo="${KIT.horas}" data-d=".35" data-dur="1.6"></span></div>
+  <div class="c d ac it" style="top:1146px;font-size:96px;--w:520" data-lines data-d=".8">horas comigo.</div>
+  <div class="c cap" style="top:1300px" data-a="up" data-d="2.4">${KIT.horas >= 48 ? `Mais de <b>${Math.floor(KIT.horas / 24)} dias inteiros</b><br>com o Claude trabalhando.` : 'Com o Claude trabalhando.'}</div>
+  <div class="c lbl" style="top:1520px;font-size:23px;letter-spacing:.08em;text-transform:none;opacity:.75" data-a="fade" data-d="3.0">estimado pelo intervalo entre os pedidos</div>`);
+
+/* 6 · digitação */
+{
+  let ln = ''; [100, 94, 97, 88, 99, 62, 0, 96, 91, 100, 85, 98, 47].forEach((w, i) => { ln += w ? `<i style="width:${w}%" data-a="left" data-d="${(1.6 + i * .07).toFixed(2)}" data-dur=".5"></i>` : '<b></b>'; });
+  if (KIT.palavras >= 1000) C('palavras', 6.6, {pal: 'figo', fx: {s1: [-.06, .02, 0, .34], s2: [1.06, 1.0, 0, .3], twist: 1.2}, pulse: [[1.9, .5, .4]],
+    ev: [['conta', .35, {dur: 1.5}], ['linhas', 1.6, {dur: 1}]]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Digitação</div>
+  <div class="c d ac" style="top:404px;font-size:92px;--w:520" data-lines data-d=".15">Eu digitei</div>
+  <div class="c" style="top:${560 + Math.round((540 - Math.round(tamNum(Math.floor(KIT.palavras / 1000), 640, 460, 330) * .84)) / 2)}px;left:0;right:0;display:flex;justify-content:center"><span class="num iv odo" style="font-size:${tamNum(Math.floor(KIT.palavras / 1000), 640, 460, 330)}px" data-odo="${Math.floor(KIT.palavras / 1000)}" data-d=".35" data-dur="1.5"></span></div>
+  <div class="c d ac it" style="top:1010px;font-size:96px;--w:520" data-lines data-d=".8">mil palavras.</div>
+  <div class="paper pagina" data-from="0,260,-3,.94" data-d="1.2" data-dur=".8">${ln}</div>
+  <div class="c cap" style="top:1660px" data-a="up" data-d="2.7">Dá um livro de <b>${fmt(KIT.paginas)} ${KIT.paginas === 1 ? 'página' : 'páginas'}</b>.</div>`);
+}
+
+/* 7 · presença */
+{
+  const pd = D.dias.por_dia, vals = Object.values(pd).sort((a, b) => a - b), q = p => vals[Math.floor((vals.length - 1) * p)] || 1, q1 = q(.4), q2 = q(.8);
+  const fim = new Date(D.dias.sequencia_fim + 'T12:00:00Z'), ini = new Date(fim.getTime() - (D.dias.maior_sequencia - 1) * 864e5);
+  const act = Object.keys(pd).sort(), nAct = act.length; let g = '', seq = 0;
+  for (let m = 0; m < 12; m++) {
+    const ox = (m % 4) * 223, oy = Math.floor(m / 4) * 222;
+    g += `<div class="m" style="left:${ox}px;top:${oy}px" data-a="fade" data-d="${(.5 + m * .04).toFixed(2)}">${MES3[m].toUpperCase()}</div>`;
+    const first = new Date(Date.UTC(ANO, m, 1)).getUTCDay(), days = new Date(Date.UTC(ANO, m + 1, 0)).getUTCDate();
+    for (let d = 1; d <= days; d++) {
+      const pos = first + d - 1, x = ox + (pos % 7) * 27, y = oy + 38 + Math.floor(pos / 7) * 27;
+      const key = `${ANO}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, v = pd[key] || 0;
+      const dt = new Date(key + 'T12:00:00Z'), st = v && dt >= ini && dt <= fim;
+      if (v) { const k = act.indexOf(key); g += `<i class="dot l${v <= q1 ? 1 : v <= q2 ? 2 : 3}${st ? ' st' : ''}" style="left:${x}px;top:${y}px" data-a="pop" data-d="${(1.5 + k / Math.max(1, nAct) * 1.7).toFixed(3)}" data-dur=".5"${st ? ` data-ring="${(3.7 + (seq++) * .045).toFixed(3)}"` : ''}></i>`; }
+      else g += `<i class="dot" style="left:${x}px;top:${y}px" data-a="fade" data-d="${(.5 + m * .04).toFixed(2)}" data-dur=".4"></i>`;
+    }
+  }
+  C('dias', 7.2, {pal: 'oliva', fx: {s1: [.5, 1.12, 0, .3], s2: [.5, -.2, 0, .16]},
+    ev: [['conta', .4, {dur: 1.3}], ['pontos', 1.5, {dur: 1.7}], ['conta-fim', 1.7], ['sequencia', 3.7]]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Presença</div>
+  <div class="c d ac" style="top:392px;font-size:80px;--w:520;--o:72" data-lines data-d=".15">Abri o Claude em</div>
+  <div class="c" style="top:520px;left:0;right:0;display:flex;justify-content:center;align-items:baseline;gap:30px"><span class="num iv odo" style="font-size:290px" data-odo="${D.dias.ativos}" data-d=".4" data-dur="1.3"></span><span class="d ac it" style="font-size:112px;--w:520" data-a="up" data-d="1.0">dias.</span></div>
+  <div class="cal">${g}</div>
+  <div class="c cap" style="top:1590px" data-a="up" data-d="3.6">E foram <b>${D.dias.maior_sequencia} dias seguidos</b> sem parar.</div>`);
+}
+
+/* 8 · recorde num dia */
+C('recorde', 6.4, {pal: 'figo', fx: {s1: [-.06, .02, 0, .34], s2: [1.06, 1.0, 0, .3], twist: 1.2}, pulse: [[1.5, .5, .36]], burst: [[1.6, 540, 700, 18, 560]],
+  ev: [['folha', .15], ['destaca', 1.0, {dur: .75}], ['numeros', 1.6]],
+  init(el, c) { c.sheet = $('.sheet', el); },
+  tick(t, c) { const p = clamp((t - 1.0) / .75), e = E.inout(p); c.sheet.style.transform = `rotateX(${(-e * 112).toFixed(1)}deg)`; c.sheet.style.opacity = 1 - clamp((p - .62) / .3); }}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Recorde</div>
+  <div class="folha" data-from="0,-640,-16,1" data-d=".15" data-dur=".95" style="perspective:1400px">
+    <div class="pg paper"><div class="top">num dia só</div><div class="num n" style="font-size:${String(BD.pedidos).length > 3 ? 170 : 230}px;line-height:${String(BD.pedidos).length > 3 ? 2.6 : 1.95}">${BD.pedidos}</div></div>
+    <div class="pg paper sheet" style="transform-origin:50% 128px;top:0"><div class="top">num dia só</div></div>
+  </div>
+  <div class="c num iv" style="top:1050px;font-size:112px;--w:820;--s:70" data-lines data-d="1.5">${fmt(BD.pedidos)} pedidos</div>
+  <div class="c d ac it" style="top:1190px;font-size:92px;--w:500" data-lines data-d="1.7">num dia só.</div>
+  <div class="c cap" style="top:1420px" data-a="up" data-d="2.4">Foi o meu dia mais puxado do ano.</div>`);
+
+/* 9 · o maior pedido */
+{
+  const n = Math.min(KIT.maior_chamadas, 3030), cols = 101, linhas = Math.ceil(n / cols); let rows = '';
+  for (let r = 0; r < linhas; r++) { const k = Math.min(cols, n - r * cols); rows += `<i style="width:${k * 9}px" data-a="left" data-d="${(1.7 + r * .05).toFixed(2)}" data-dur=".4"></i>`; }
+  if (KIT.maior_chamadas > 1) C('maiorpedido', 6.8, {pal: 'brasa', fx: {s1: [.5, -.1, 0, .3], s2: [.5, 1.12, 0, .26], twist: 1.4}, pulse: [[1.0, .5, .42]], burst: [[.9, 300, 470, 14, 420]],
+    ev: [['balao', .2], ['conta', .9, {dur: 1.6}], ['pontos', 1.7, {dur: 1.3}]]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">O maior pedido</div>
+  <div style="position:absolute;left:110px;top:390px" data-from="0,120,-4,.6" data-d=".2" data-dur=".7"><div class="paper balao">“${esc(BALAO)}”</div></div>
+  <div class="c" style="top:640px;left:0;right:0;display:flex;justify-content:center"><span class="num iv odo" style="font-size:330px" data-odo="${KIT.maior_chamadas}" data-d=".9" data-dur="1.6"></span></div>
+  <div class="c d ac it" style="top:940px;font-size:62px;--w:520;white-space:nowrap" data-lines data-d="1.3">chamadas que ele fez sozinho.</div>
+  <div class="pontos">${rows}</div>
+  <div class="c cap" style="top:1520px" data-a="up" data-d="3.0">Uma mensagem só.<br><b>${KIT.maior_tokens >= 1e6 ? fmt(Math.floor(KIT.maior_tokens / 1e6)) + ' milhões' : fmt(KIT.maior_tokens)}</b> de tokens.</div>`);
+}
+
+/* 10 · modelo do ano (só Claude) */
+if (MD.length) {
+  const m = MD[0], long = m.nome.length > 9;
+  C('modelo', 7.6, {pal: 'ceu', fx: {s1: [-.05, .0, 0, .36], s2: [1.05, 1.0, 0, .36], twist: 1.5}, pulse: [[1.35, .5, .455]], burst: [[1.8, 540, 874, 20, 640]],
+    ev: [['carta', .15], ['vira', 1.0, {dur: 1.1}], ['revela', 1.8], ...MD.slice(1, 3).map((x, i) => ['linha', 2.7 + i * .16])]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Meu modelo do ano</div>
+  <div class="flip" style="left:180px;top:374px;width:720px;height:1000px" data-from="0,380,-10,.8" data-d=".15" data-dur="1.0">
+    <div class="fi" data-a="flip" data-d="1.0" data-dur="1.1" data-tilt="5">
+      <div class="face paper">
+        <div class="holo"></div>
+        <div class="tab"><span>RETROSPECTIVA · ${ANO}</span></div>
+        <div style="position:absolute;left:50px;top:44px;font-family:var(--mono);font-size:26px;letter-spacing:.18em;font-weight:600">Nº 1</div>
+        <div style="position:absolute;left:97px;top:92px">${emb(modelEmb(m.nome), 440, '#9cc8ff', 11)}</div>
+        <div class="num" style="position:absolute;left:50px;right:110px;top:575px;font-size:${long ? 92 : 118}px;--w:900;--s:100;line-height:.95;white-space:nowrap">${esc(m.nome)}</div>
+        <div style="position:absolute;left:50px;right:136px;top:${long ? 790 : 730}px;border-top:3px solid var(--ink)"></div>
+        <div class="mstat" style="position:absolute;left:50px;top:${long ? 818 : 764}px">
+          <div><span>DAS RESPOSTAS</span><b>${dec(m.pct)}%</b></div>
+          <div><span>MENSAGENS</span><b>${fmt(m.msgs)}</b></div>
+        </div>
+      </div>
+      <div class="face back"><div class="bd"></div><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">${spark(350, '#FAF9F5', 12, 9, .14)}</div></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:180px;right:180px;top:1424px">
+    ${MD.slice(1, 3).map((x, i) => `<div class="mrow" data-a="up" data-d="${(2.7 + i * .16).toFixed(2)}"><span class="num r">${i + 2}</span><span class="d n">${esc(x.nome)}</span><span class="p">${dec(x.pct)}%</span></div>`).join('')}
+  </div>`);
+}
+
+/* 11 · skills */
+if (SK.length) {
+  const h0 = hashStr(SK[0].nome) % 7;
+  const pos = [[400, 0, -3, 280], [196, 44, -10, 250], [628, 34, 8, 250], [40, 110, -17, 216], [822, 100, 14, 216]];
+  C('skills', 7.4, {pal: 'oliva', fx: {s1: [1.08, .0, 0, .34], s2: [-.08, 1.02, 0, .32], twist: 1},
+    ev: [...SK.slice(0, 5).map((x, i) => ['capa', .75 + i * .13]), ...SK.slice(0, 5).map((x, i) => ['linha', 1.7 + i * .13])]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Em repeat</div>
+  <div class="c d ac" style="top:392px;font-size:104px;--w:560" data-lines data-d=".15" data-st=".1" data-wg="880,560">Minhas skills|<i>mais usadas.</i></div>
+  <div style="position:absolute;left:0;top:668px;width:1080px;height:330px">
+    ${SK.slice(0, 5).map((s, i) => [s, i]).reverse().map(([s, i]) => `<div style="position:absolute;left:${pos[i][0]}px;top:${pos[i][1]}px;transform:rotate(${pos[i][2]}deg);z-index:${9 - i}"><div class="cov" data-from="${(i % 2 ? 1 : -1) * 120},520,${pos[i][2] * 3},.7" data-d="${(.75 + (4 - i) * .13).toFixed(2)}" data-dur=".85" data-float="${5 + i},${4.6 + i * .5},${i * 1.3}">${cover(s.nome, i, pos[i][3], h0)}</div></div>`).join('')}
+  </div>
+  <div style="position:absolute;left:110px;right:110px;top:1044px">
+    ${SK.slice(0, 5).map((s, i) => `<div class="srow" data-a="left" data-d="${(1.7 + i * .13).toFixed(2)}"><span class="num r">${i + 1}</span>${cover(s.nome, i, 80, h0)}<span class="nm" style="font-size:${s.nome.length <= 18 ? 44 : s.nome.length <= 22 ? 38 : 32}px">/${esc(s.nome)}</span><span class="v">${fmt(s.vezes)}×</span></div>`).join('')}
+  </div>`);
+}
+
+/* 12 · o recibo: o que o Claude fez */
+{
+  const g = rnd(hashStr(D.gerado_em || 'x')); let bars = '';
+  for (let i = 0; i < 46; i++) bars += `<i style="width:${[3, 3, 6, 9][g() * 4 | 0]}px;margin-right:${[3, 5, 7][g() * 3 | 0]}px"></i>`;
+  const zz = []; for (let i = 0; i <= 28; i++) zz.push(`${(i / 28 * 100).toFixed(2)}% ${i % 2 ? '100%' : 'calc(100% - 20px)'}`);
+  const rows = [['PEDIDOS', N.pedidos], ['AÇÕES NO COMPUTADOR', KIT.acoes], ['COMANDOS RODADOS', KIT.bash], ['ARQUIVOS ESCRITOS', KIT.escritos], ['PASTAS DE PROJETO', KIT.pastas], ['DIAS JUNTOS', D.dias.ativos]].filter(r => r[1] > 0);
+  C('recibo', 8.0, {pal: 'brasa', fx: {s1: [.5, 1.16, 0, .4], s2: [.5, -.22, 0, .16], freq: 2.8},
+    ev: [['imprime', .8, {dur: 3.0}], ...Array.from({length: 20}, (x, i) => ['passo', .8 + i * .15]), ['carimbo', 4.44]],
+    init(el, c) { c.rec = $('.rec', el); },
+    tick(t, c) { const p = clamp((t - .8) / 3.0), s = p * 20, k = Math.min(1, (Math.floor(s) + E.out(clamp((s % 1) / .5))) / 20); c.rec.style.transform = `translateY(${(-(1 - k) * 100).toFixed(2)}%)`; }}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">O que o Claude fez</div>
+  <div class="c d ac" style="top:392px;font-size:96px;--w:560" data-lines data-d=".15" data-wg="880,560">O recibo do <i>meu ano.</i></div>
+  <div class="slot" data-a="fade" data-d=".4"></div>
+  <div class="rshadow"><div class="recwrap">
+    <div class="rec paper" style="clip-path:polygon(0 0,100% 0,${zz.reverse().join(',')});box-shadow:none">
+      <div class="h">${spark(40, CLAY)} RETROSPECTIVA</div>
+      <div class="s">caixa 01 · via do autor</div>
+      <hr>
+      ${rows.map(r => `<div class="rr"><span>${r[0]}</span><i></i><b>${fmt(r[1])}</b></div>`).join('')}
+      <hr>
+      <div class="rtot"><span style="font-weight:700;font-size:34px">TOTAL</span><b>${TOKB} ${TKU.un}</b></div>
+      <div class="s" style="text-align:right;margin-top:2px">de tokens, no mínimo</div>
+      <hr>
+      <div class="bar">${bars}</div>
+      <div class="s" style="letter-spacing:.3em;margin-top:14px">${ANO} ${String(N.pedidos).padStart(5, '0')} ${String(D.dias.ativos).padStart(3, '0')}</div>
+      <div style="margin-top:44px;font-weight:700;font-size:27px;letter-spacing:.12em;line-height:1.5">OBRIGADO,<br>VOLTE EM ${ANO + 1}</div>
+      <div class="stamp" data-from="0,0,-22,2.4" data-d="4.2" data-dur=".45" data-rot="-11">CONFERE</div>
+    </div>
+  </div></div>`);
+}
+
+/* 13 · personalidade */
+{
+  const idx = Math.max(0, PERS.indexOf(PS.id)), long = PS.nome.length > 16;
+  let pat = ''; for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) pat += `<g transform="translate(${70 + x * 120},${82 + y * 122}) rotate(${(x * 37 + y * 53) % 90})" opacity=".3">${sparkLines(56, '#FAF9F5', 10, 3 + x + y * 5, .15)}</g>`;
+  const orn = (x, y) => `<g transform="translate(${x},${y})">${sparkLines(34, INK, 8, 4, .16)}</g>`;
+  C('personalidade', 8.2, {pal: 'figo', fx: {s1: [.5, -.1, 0, .3], s2: [.5, 1.12, 0, .26], twist: 1.6}, pulse: [[1.75, .5, .44]], burst: [[2.2, 540, 846, 22, 660]],
+    ev: [['carta', .15], ['vira', 1.4, {dur: 1.1}], ['revela', 2.2]]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Minha personalidade Claude</div>
+  <div class="flip" style="left:205px;top:374px;width:670px;height:980px" data-from="0,420,8,.82" data-d=".15" data-dur="1.0">
+    <div class="fi" data-a="flip" data-d="1.4" data-dur="1.1" data-tilt="4">
+      <div class="face paper tarot">
+        <div class="holo"></div>
+        <div class="in"></div>
+        <svg width="670" height="980" viewBox="0 0 670 980" style="position:absolute;inset:0">${orn(72, 72)}${orn(598, 72)}${orn(72, 908)}${orn(598, 908)}<path d="M150 702 H298 M372 702 H520" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M335 686 L351 702 L335 718 L319 702 Z" fill="${CLAY}"/></svg>
+        <div style="position:absolute;left:0;right:0;top:56px;text-align:center;font-family:var(--mono);font-size:30px;letter-spacing:.3em;font-weight:700">${ROMAN[idx]}</div>
+        <div style="position:absolute;left:85px;top:150px">${emb(PS.id, 500, '#E58B66', 3)}</div>
+        <div class="d nm" style="font-size:${long ? 50 : 72}px;white-space:nowrap${long ? ';top:742px' : ''}">${esc(PS.nome)}</div>
+        <div style="position:absolute;left:0;right:0;bottom:60px;text-align:center;font-family:var(--mono);font-size:21px;letter-spacing:.24em;color:rgba(26,25,21,.6)">1 DE 12 PERSONALIDADES</div>
+      </div>
+      <div class="face back"><div class="bd"></div><svg width="670" height="980" viewBox="0 0 630 920" preserveAspectRatio="none" style="position:absolute;inset:0">${pat}</svg><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">${spark(260, '#FAF9F5', 12, 9, .14)}</div></div>
+    </div>
+  </div>
+  <div class="c cap" style="top:1412px;left:110px;right:110px;font-size:42px" data-a="up" data-d="2.7">${esc(PS.descricao)}</div>
+  <div class="c lbl" style="top:1640px;font-size:25px;letter-spacing:.08em;text-transform:none;color:${CLAY}" data-a="fade" data-d="3.4">${esc(PS.sinal)}</div>`);
+}
+
+/* 14 · pôster */
+C('resumo', 7.0, {pal: 'brasa', fx: {s1: [.5, .5, 0, 1.5], s2: [.5, 2.6, 0, 0], twist: 2, freq: 3.2, isl: .3}, pulse: [[.2, .5, .5]],
+  ev: [['poster', .1], ['numeros', .7], ...[1.0, 1.1, 1.2, 1.3, 1.4].map(t => ['linha', t]), ['fim', 1.8]]}, `
+  <div class="poster paper" data-from="0,700,-4,.9" data-d=".1" data-dur="1.0">
+    <div style="display:flex;align-items:center;justify-content:space-between"><div class="lbl" style="color:${CLAY};font-weight:700">Minha retrospectiva · ${ANO}</div><div data-spin="12">${spark(86, CLAY)}</div></div>
+    <div class="d" style="font-size:100px;margin:40px 0 36px;--w:620">Meu ano<br><i style="color:#0060C9">com o Claude.</i></div>
+    <div style="display:flex;gap:70px;margin-bottom:44px;height:246px;align-items:flex-end">
+      <div data-a="up" data-d=".7"><div class="num" style="font-size:180px;color:${CLAY}">${TOKB}<span style="font-size:.44em;margin-left:.1em">${TKU.ab}</span></div><div class="lbl" style="margin-top:8px">tokens</div></div>
+      <div data-a="up" data-d=".82"><div class="num" style="font-size:180px;color:${CLAY}">${D.dias.ativos}</div><div class="lbl" style="margin-top:8px">dias</div></div>
+    </div>
+    <div class="prow" data-a="up" data-d="1.0"><span>Modelo do ano</span><b>${esc(MD[0] ? MD[0].nome : '—')}</b></div>
+    <div class="prow" data-a="up" data-d="1.1"><span>Skill nº 1</span><b style="font-family:var(--mono);font-size:44px;letter-spacing:0;font-weight:600">${SK[0] ? '/' + esc(SK[0].nome) : '—'}</b></div>
+    <div class="prow" data-a="up" data-d="1.2"><span>Maior sequência</span><b>${D.dias.maior_sequencia} dias</b></div>
+    <div class="prow" data-a="up" data-d="1.3"><span>Recorde num dia</span><b>${fmt(BD.pedidos)} pedidos</b></div>
+    <div class="prow" data-a="up" data-d="1.4"><span>Personalidade</span><b class="it" style="font-size:44px">${esc(PS.nome)}</b></div>
+    <div style="position:absolute;left:66px;right:66px;bottom:46px;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:21px;line-height:1.45;color:rgba(26,25,21,.55)" data-a="fade" data-d="1.8"><span>feito no meu computador<br>visual: claude-wrapped · @ofelipemart</span><span style="text-align:right;color:var(--ink);font-weight:600;font-size:26px">${EU}</span></div>
+  </div>`);
+
+/* 15 · fecho: com chamada para comentar, ou só o @ */
+C('fecho', 6.6, {pal: 'brasa', fx: {s1: [.5, .47, .46, 1.3], s2: [.5, 2.6, 0, 0], twist: 3.2, freq: 3.6, isl: .25, gain: 1.05}, pulse: [[.1, .5, .47]], burst: [[1.15, 540, 760, 20, 600]],
+  ev: [['titulo', .2], ['carimbo', 1.0], ['frase', 1.6], ['arroba', 2.4]]}, PALAVRA ? `
+  <div class="c d iv" style="top:400px;font-size:150px;--w:640" data-lines data-d=".2">Comente</div>
+  <div class="c" style="top:640px;display:flex;justify-content:center"><div data-from="0,0,-22,2.4" data-d="1.0" data-dur=".45" data-rot="-4"><div class="paper carimbo" style="font-size:${PALAVRA.length > 10 ? Math.floor(118 * 10 / PALAVRA.length) : 118}px">${esc(PALAVRA)}</div></div></div>
+  <div class="c d ac it" style="top:900px;font-size:86px;--w:520" data-lines data-d="1.6" data-st=".12">que eu te mando|como gerar o seu.</div>
+  <div class="c" style="top:1200px;display:flex;justify-content:center" data-a="pop" data-d="2.1" data-dur=".8"><div data-spin="40">${spark(150, CLAY, 12, 9, .14)}</div></div>
+  <div class="c num iv" style="top:1420px;font-size:${EU.length > 16 ? 80 : EU.length > 13 ? 92 : 110}px;--w:820;--s:70" data-lines data-d="2.4">${esc(EU)}</div>` : `
+  <div class="c d iv" style="top:500px;font-size:128px;--w:640;white-space:nowrap" data-lines data-d=".2" data-st=".12">Meu ano|com o Claude.</div>
+  <div class="c" style="top:1000px;display:flex;justify-content:center" data-a="pop" data-d="1.0" data-dur=".8"><div data-spin="40">${spark(160, CLAY, 12, 9, .14)}</div></div>
+  <div class="c num iv" style="top:1340px;font-size:${EU.length > 16 ? 80 : EU.length > 13 ? 92 : 110}px;--w:820;--s:70" data-lines data-d="1.6">${esc(EU)}</div>`);
+
+/* ---------- montagem ---------- */
+const cardsEl = $('#cards'), stage = $('#stage');
+function prep(el) {
+  $$('[data-lines]', el).forEach(n => {
+    const d = +(n.dataset.d || 0), st = +(n.dataset.st || .09);
+    n.innerHTML = n.innerHTML.split('|').map((p, i) => `<span class="ln"><span data-a="mask" data-d="${(d + i * st).toFixed(3)}" data-dur="${n.dataset.dur || .95}">${p}</span></span>`).join('');
+  });
+  $$('[data-odo]', el).forEach(n => {
+    const dp = +(n.dataset.dec || 0), cru = String(Math.round(+n.dataset.odo)).padStart(dp + 1, '0');
+    n.innerHTML = [...(dp ? cru.slice(0, -dp) + ',' + cru.slice(-dp) : fmt(+n.dataset.odo))].map(ch => /\d/.test(ch) ? `<span class="oc"><span class="os">${'01234567890'.split('').map(x => `<i>${x}</i>`).join('')}</span></span>` : `<span class="op">${ch}</span>`).join('');
+  });
+}
+cards.forEach(c => {
+  const el = document.createElement('div');
+  el.className = 'card'; el.innerHTML = c.html; el.style.setProperty('--ac', ACC[c.pal] || ACC.brasa);
+  cardsEl.appendChild(el); c.el = el; prep(el);
+  c.anims = $$('[data-a],[data-wg],[data-odo],[data-count],[data-type],[data-spin],[data-blink],[data-from],[data-float],[data-press],[data-ring]', el).map(n => {
+    const s = n.dataset, o = {n, a: s.a, d: +(s.d || 0), dur: +(s.dur || .7)};
+    if (s.wg) o.wg = s.wg.split(',').map(Number);
+    if (s.odo != null) { o.odo = Math.round(+s.odo); o.dec = +(s.dec || 0); const kids = [...n.children]; let k = kids.filter(x => x.className === 'oc').length; o.cols = kids.map(x => x.className === 'oc' ? {c: x, s: x.firstChild, k: --k} : {c: x, sep: k}); }
+    if (s.count != null) o.count = +s.count;
+    if (s.type != null) { o.type = s.type; o.cps = +(s.cps || 30); }
+    if (s.spin != null) o.spin = +s.spin;
+    if (s.blink) { o.blink = 1; o.until = +(s.until || 99); }
+    if (s.from) o.from = s.from.split(',').map(Number);
+    if (s.float) o.float = s.float.split(',').map(Number);
+    if (s.press != null) o.press = +s.press;
+    if (s.tilt != null) o.tilt = +s.tilt;
+    if (s.ring != null) o.ring = +s.ring;
+    if (s.rot != null) o.rot = +s.rot;
+    return o;
+  });
+  if (c.quiz) { c.quiz.els = $$('[data-q]', el); c.quiz.msg = $('.qmsg', el); }
+  c.holos = $$('.holo', el);
+  c.bursts = (c.burst || []).map(([t0, x, y, n = 16, dist = 420], bi) => {
+    const g = rnd(hashStr(c.id) + bi * 77 + 5), cols = PAL[c.pal || 'brasa'].slice(1), parts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.2832 + (g() - .5) * .5, d = dist * (.45 + g() * .75), sz = 16 + g() * 30, col = cols[i % cols.length], kind = i % 3, S = Math.round(sz * 1.7);
+      const e = document.createElement('div');
+      e.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:0;height:0;opacity:0;z-index:30;pointer-events:none`;
+      e.innerHTML = kind === 0 ? `<div style="position:absolute;left:${-S / 2}px;top:${-S / 2}px">${spark(S, col, 6, i + 3, .2)}</div>`
+        : kind === 1 ? `<div style="position:absolute;left:${-sz / 4}px;top:${-sz / 4}px;width:${sz / 2}px;height:${sz / 2}px;border-radius:50%;background:${col}"></div>`
+        : `<div style="position:absolute;left:${-sz / 2}px;top:-4px;width:${sz}px;height:8px;border-radius:4px;background:${col}"></div>`;
+      el.appendChild(e);
+      parts.push({e, a, d, r: (g() - .5) * 420, dl: g() * .12});
+    }
+    return {t0, parts};
+  });
+  if (c.init) c.init(el, c);
+});
+const storyCards = cards.filter(c => c.id !== 'intro');
+const chrome = document.createElement('div');
+chrome.id = 'chrome';
+const shareIco = `<svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 2.5 V18.5 M6.5 9 L13 2.5 L19.5 9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13.5 H3 V27.5 H23 V13.5 H18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+chrome.innerHTML = `<div id="bars">${storyCards.map(() => '<i><b></b></i>').join('')}</div><div class="row"><div class="chip">${spark(32, CLAY)}<span>Minha retrospectiva</span></div><div class="btns">${CAP ? '' : `<div class="ibtn sh" title="Salvar este cartão">${shareIco}</div><div class="ibtn ps">${pauseIco}</div>`}</div></div>`;
+stage.appendChild(chrome);
+const toque = document.createElement('div'); toque.id = 'toque'; stage.appendChild(toque);
+const barEls = $$('#bars b', chrome);
+
+function odoTick(o, t) {
+  const e = E.expo(clamp((t - o.d) / o.dur)), fin = e >= .9995, cur = fin ? o.odo : o.odo * e;
+  for (const col of o.cols) {
+    if (col.sep != null) { col.c.style.opacity = (col.sep <= o.dec || cur >= Math.pow(10, col.sep) * .999) ? 1 : 0; continue; }
+    const k = col.k, base = Math.pow(10, k);
+    let pos = k === 0 ? cur % 10 : Math.floor(cur / base) % 10 + Math.max(0, (cur / Math.pow(10, k - 1)) % 10 - 9);
+    if (fin) pos = Math.floor(o.odo / base) % 10;
+    col.s.style.transform = `translateY(${(-pos * .84).toFixed(3)}em)`;
+    col.c.style.opacity = (k <= o.dec || cur >= base * .999) ? 1 : 0;
+  }
+}
+
+function apply(c, t) {
+  for (const o of c.anims) {
+    const n = o.n, p = clamp((t - o.d) / o.dur);
+    let tr = '', op = null;
+    if (o.a === 'mask') tr = `translateY(${((1 - E.expo(p)) * 112).toFixed(2)}%)`;
+    else if (o.a === 'up') { tr = `translateY(${((1 - E.out(p)) * 64).toFixed(2)}px)`; op = clamp(p * 2.4); }
+    else if (o.a === 'left') { tr = `translateX(${((1 - E.out(p)) * -100).toFixed(2)}px)`; op = clamp(p * 2.4); }
+    else if (o.a === 'fade') op = p;
+    else if (o.a === 'pop') { tr = `scale(${Math.max(0, p >= 1 ? 1 : E.back(p)).toFixed(4)})`; op = clamp(p * 4); }
+    else if (o.a === 'flip') tr = `rotateY(${((1 - E.inout(p)) * 180).toFixed(2)}deg)`;
+    if (o.from) { const k = 1 - (p >= 1 ? 1 : E.soft(p)); tr += ` translate(${(o.from[0] * k).toFixed(2)}px,${(o.from[1] * k).toFixed(2)}px) rotate(${(o.from[2] * k).toFixed(3)}deg) scale(${(1 + (o.from[3] - 1) * k).toFixed(4)})`; if (op == null) op = clamp(p * 5); }
+    if (o.tilt != null) { const k = clamp((t - o.d - o.dur) / .8); tr += ` rotateY(${(Math.sin(t * 1.1) * o.tilt * k).toFixed(2)}deg) rotateX(${(Math.cos(t * .9) * o.tilt * .6 * k).toFixed(2)}deg)`; }
+    if (o.float && t > o.d) { const k = clamp((t - o.d - o.dur) / .6), w = (t + o.float[2]) / o.float[1] * 6.2832; tr += ` translateY(${(Math.sin(w) * o.float[0] * k).toFixed(2)}px) rotate(${(Math.sin(w * .7 + 1) * .5 * k).toFixed(3)}deg)`; }
+    if (o.rot != null) tr += ` rotate(${o.rot}deg)`;
+    if (o.spin != null) tr += ` rotate(${(t * o.spin).toFixed(2)}deg)`;
+    if (o.press != null) { const k = (t - o.press) / .42; if (k > 0 && k < 1) tr += ` scale(${(1 - .17 * Math.sin(k * Math.PI)).toFixed(4)})`; else if (!tr) tr = 'none'; }
+    if (tr) n.style.transform = tr;
+    if (op != null) n.style.opacity = op;
+    if (o.wg) n.style.setProperty('--w', (o.wg[0] + (o.wg[1] - o.wg[0]) * E.out(clamp((t - o.d) / 1.5))).toFixed(0));
+    if (o.count != null) n.textContent = fmt(o.count * E.expo(clamp((t - o.d) / o.dur)));
+    if (o.odo != null) odoTick(o, t);
+    if (o.type != null) { const k = Math.floor(clamp((t - o.d) * o.cps, 0, o.type.length)); if (n._k !== k) { n.textContent = o.type.slice(0, k); n._k = k; } }
+    if (o.blink) n.style.opacity = t > o.until ? 0 : (Math.floor(t * 2.2) % 2 ? .15 : 1);
+    if (o.ring != null) { const k = clamp((t - o.ring) / .5); n.style.setProperty('--ro', k <= 0 ? 0 : Math.min(1, k * 3)); n.style.setProperty('--rs', (1.7 - .7 * E.out(k)).toFixed(3)); }
+  }
+  for (const h of c.holos) h.style.backgroundPosition = (130 - ((t * 46) % 260)).toFixed(1) + '% 0';
+  for (const b of c.bursts) for (const q of b.parts) {
+    const p = (t - b.t0 - q.dl) / 1.3;
+    if (p <= 0 || p >= 1) { if (q.on !== 0) { q.e.style.opacity = 0; q.on = 0; } continue; }
+    const e = E.expo(p); q.on = 1;
+    q.e.style.opacity = p < .55 ? 1 : 1 - (p - .55) / .45;
+    q.e.style.transform = `translate(${(Math.cos(q.a) * q.d * e).toFixed(1)}px,${(Math.sin(q.a) * q.d * e + 170 * p * p).toFixed(1)}px) rotate(${(q.a * 57.3 + q.r * p).toFixed(1)}deg) scale(${(1 - p * .4).toFixed(3)})`;
+  }
+  if (c.quiz) quizTick(c, t);
+  if (c.tick) c.tick(t, c);
+}
+
+function quizTick(c, t) {
+  const q = c.quiz, rt = q.at != null ? q.at : (CAP ? 3.3 : 99), pick = q.at != null ? q.pick : (CAP ? q.cap : null);
+  const s1 = t >= rt, s2 = t >= rt + .85;
+  q.els.forEach((el, i) => {
+    el.classList.toggle('pick', s1 && !s2 && i === pick);
+    el.classList.toggle('right', s2 && i === q.ok);
+    el.classList.toggle('dim', s2 && i !== q.ok);
+  });
+  const rz = pick == null ? 1 : q.vals[pick] / q.vals[q.ok];
+  const msg = !s1 ? 'Toque no seu chute.' : pick === q.ok ? 'Na mosca.' : pick == null ? '' : rz < .5 ? 'Foi bem mais.' : rz > 2 ? 'Foi bem menos.' : 'Quase.';
+  if (q.msg.textContent !== msg) q.msg.textContent = msg;
+  q.msg.style.opacity = s1 ? clamp((t - rt) / .25) : clamp((t - 1.5) / .4) * .75;
+  const tp = (t - (rt - .3)) / .7, alvo = q.els[pick];
+  if (CAP && alvo && tp > 0 && tp < 1) {
+    const r = alvo.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = s.width / 1080;
+    toque.style.left = ((r.left - s.left) / k + r.width / k * .5 - 65) + 'px'; toque.style.top = ((r.top - s.top) / k + r.height / k / 2 - 65) + 'px';
+    toque.style.opacity = (1 - tp) * .9; toque.style.transform = `scale(${.45 + tp * .9})`;
+  } else toque.style.opacity = 0;
+}
+
+const fxOf = (c, t) => Object.assign({}, FX0, {pal: c.pal || 'brasa'}, c.fx || {});
+let cur = -1;
+function show(i, t, T) {
+  const c = cards[i];
+  if (cur !== i) {
+    cards.forEach((k, j) => k.el.classList.toggle('vis', j === i));
+    chrome.style.display = c.id === 'intro' ? 'none' : '';
+    toque.style.opacity = 0;
+    cur = i;
+  }
+  const si = storyCards.indexOf(c);
+  barEls.forEach((b, j) => { b.style.width = (j < si ? 100 : j === si ? clamp(t / c.dur) * 100 : 0) + '%'; });
+  apply(c, t);
+  // saída do cartão: some para o próximo entrar sobre o mesmo campo
+  const ex = i < cards.length - 1 ? clamp((t - (c.dur - .34)) / .34) : 0;
+  c.el.style.opacity = 1 - ex;
+  c.el.style.transform = ex > 0 ? `scale(${(1 + ex * .035).toFixed(4)})` : 'none';
+  c.el.style.filter = ex > 0 ? `blur(${(ex * 12).toFixed(1)}px)` : 'none';
+  // o campo muda de cor e de forma entre um cartão e outro
+  let v = fxVec(fxOf(c, t));
+  if (i > 0 && t < 1.1) { const pv = fxVec(fxOf(cards[i - 1], cards[i - 1].dur)), k = E.inout(clamp(t / 1.1)); v = v.map((x, j) => pv[j] + (x - pv[j]) * k); }
+  let pu = [-1, .5, .5];
+  for (const q of (c.pulse || [])) { const pp = (t - q[0]) / 1.25; if (pp >= 0 && pp < 1) pu = [pp, q[1], q[2]]; }
+  drawFx(T, v, pu);
+}
+
+/* a nota encolhe até caber na folha; as fontes carregam antes do primeiro quadro */
+function fitNota() {
+  const c = cards.find(k => k.id === 'nota'); if (!c) return;
+  const tx = $('.tx', c.el), sp = $('[data-type]', tx);
+  c.el.style.display = 'block'; c.el.style.visibility = 'hidden';
+  sp.textContent = sp.dataset.type;
+  let fs = 56; tx.style.fontSize = fs + 'px';
+  while (fs > 28 && tx.offsetHeight > 930) { fs -= 2; tx.style.fontSize = fs + 'px'; }
+  sp.textContent = ''; sp._k = -1; c.el.style.display = ''; c.el.style.visibility = '';
+}
+window.__ready = (document.fonts && document.fonts.load
+  ? Promise.all(["800 40px Jakarta", "500 40px Jakarta", "400 40px Jakarta", "500 40px 'JetBrains Mono'"].map(f => document.fonts.load(f).catch(() => 0)))
+  : Promise.resolve()).then(fitNota, fitNota);
+
+const starts = []; let acc0 = 0; cards.forEach(c => { starts.push(acc0); acc0 += c.dur; });
+window.__total = acc0;
+window.__cards = cards.map((c, i) => [c.id, +starts[i].toFixed(2), +c.dur.toFixed(2)]);
+// as ações de cada cartão, para quem for pôr som numa gravação: {cartão: {inicio, dur, eventos: [{tipo, t, …}]}}
+window.__eventos = Object.fromEntries(cards.map((c, i) => [c.id, {nome: c.id, inicio: +starts[i].toFixed(3), dur: +c.dur.toFixed(3), eventos: (c.ev || []).map(([tipo, t, x]) => Object.assign({tipo, t: +(+t).toFixed(3)}, x || {}))}]));
+window.__seek = T => {
+  let i = cards.length - 1;
+  for (let j = 0; j < cards.length; j++) if (T < starts[j] + cards[j].dur) { i = j; break; }
+  show(i, Math.min(T - starts[i], cards[i].dur), T);
+};
+
+function fit() {
+  const k = CAP ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920) * (innerWidth > innerHeight ? .95 : 1);
+  $('#wrap').style.transform = `scale(${k})`;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------- compartilhar: cada cartão vira um PNG 1080×1920, feito aqui no navegador (nada sai do computador) ---------- */
+// o cartão no estado final (o mesmo instante dos quadros de conferência), o campo do WebGL por baixo, o grão por cima
+const SHARE = [['tokens', 'Tokens'], ['modelo', 'Modelo do ano'], ['personalidade', 'Personalidade'], ['resumo', 'Pôster']]
+  .map(([id, nome]) => ({id, nome, idx: cards.findIndex(c => c.id === id)})).filter(s => s.idx >= 0);
+const ARQ = {abertura: 'abertura', comeco: 'primeiro-pedido', dias: 'dias', quiz: 'jogo', tokens: 'tokens', horas: 'horas', modelo: 'modelo',
+  skills: 'skills', recibo: 'recibo', maiordia: 'maior-dia', relogio: 'relogio', maisuma: 'mais-uma-coisa', personalidade: 'personalidade', nota: 'nota', resumo: 'poster'};
+const nomeArq = (c, n) => `claude-wrapped-${ANO}${n ? '-' + n : ''}-${ARQ[c.id] || c.id}.png`;
+const tFinal = c => Math.max(c.dur * .5, c.dur - .9);
+const imgDe = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('a imagem não abriu')); im.src = src; });
+const svgURL = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+let CSS0 = null, GRAO = null, FAISCA = null;
+async function recursos() {
+  if (CSS0) return;
+  const grain = getComputedStyle(document.documentElement).getPropertyValue('--grain').trim();
+  // o mesmo estilo da página, com as fontes embutidas; .wr faz o papel do :root dentro da imagem
+  CSS0 = ($('style').textContent.replace(':root{', ':root,.wr{') + `.wr{--grain:${grain}}`).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const m = grain.match(/url\(["']?(.*?)["']?\)$/);
+  GRAO = m ? await imgDe(m[1]).catch(() => null) : null;
+  FAISCA = await imgDe(svgURL(spark(40, CLAY).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))).catch(() => null);
+}
+function fundoSemGL(x) {
+  const g1 = x.createRadialGradient(540, -115, 0, 540, -115, 900);
+  g1.addColorStop(0, '#EE591B'); g1.addColorStop(.38, '#7A2E1E'); g1.addColorStop(.7, 'rgba(122,46,30,0)');
+  x.fillStyle = g1; x.fillRect(0, 0, 1080, 1920);
+  const g2 = x.createRadialGradient(540, 2035, 0, 540, 2035, 900);
+  g2.addColorStop(0, '#EBDBBC'); g2.addColorStop(.3, '#EE591B'); g2.addColorStop(.5, '#7A2E1E'); g2.addColorStop(.74, 'rgba(122,46,30,0)');
+  x.fillStyle = g2; x.fillRect(0, 0, 1080, 1920);
+}
+// a assinatura dos cartões que não são o pôster (o pôster já tem a dele)
+function credito(x) {
+  const txt = 'Claude Wrapped · ' + (D.autor ? 'skill de ' + D.autor : ANO);
+  x.save();
+  x.font = "500 26px 'JetBrains Mono', ui-monospace, monospace";
+  x.textBaseline = 'middle';
+  const s = 32, gap = 14, pad = 30, w = x.measureText(txt).width + s + gap + pad * 2, h = 64, x0 = 540 - w / 2, y = 1752;
+  x.fillStyle = 'rgba(19,18,17,.74)';
+  x.beginPath(); if (x.roundRect) x.roundRect(x0, y - h / 2, w, h, h / 2); else x.rect(x0, y - h / 2, w, h); x.fill();
+  x.strokeStyle = 'rgba(250,249,245,.16)'; x.lineWidth = 1.5; x.stroke();
+  if (FAISCA) x.drawImage(FAISCA, x0 + pad, y - s / 2, s, s);
+  x.fillStyle = 'rgba(250,249,245,.88)';
+  x.fillText(txt, x0 + pad + s + gap, y + 1);
+  x.restore();
+}
+async function retrato(idx) {
+  await recursos();
+  const c = cards[idx];
+  show(idx, tFinal(c), performance.now() / 1000);
+  const out = document.createElement('canvas'); out.width = 1080; out.height = 1920;
+  const x = out.getContext('2d');
+  x.fillStyle = '#131211'; x.fillRect(0, 0, 1080, 1920);
+  if (gl) x.drawImage(cv, 0, 0, 1080, 1920); else fundoSemGL(x);
+  const el = c.el.cloneNode(true);
+  el.classList.add('vis'); el.style.opacity = '1'; el.style.transform = 'none'; el.style.filter = 'none';
+  // a imagem não desenha 3D: a carta vai de frente, sem o verso (que ficaria por cima) e sem o balanço
+  el.querySelectorAll('.face.back').forEach(n => n.remove());
+  el.querySelectorAll('.fi').forEach(n => { n.style.transform = 'none'; });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><foreignObject x="0" y="0" width="1080" height="1920">` +
+    `<div xmlns="http://www.w3.org/1999/xhtml" class="wr" style="position:relative;width:1080px;height:1920px;overflow:hidden;color:#FAF9F5;font-family:var(--sans);-webkit-font-smoothing:antialiased">` +
+    `<style>${CSS0}</style>${new XMLSerializer().serializeToString(el)}</div></foreignObject></svg>`;
+  const im = await imgDe(svgURL(svg));
+  if (im.decode) await im.decode().catch(() => 0);
+  x.drawImage(im, 0, 0, 1080, 1920);
+  if (GRAO) { x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = .55; x.fillStyle = x.createPattern(GRAO, 'repeat'); x.fillRect(0, 0, 1080, 1920); x.restore(); }
+  if (c.id !== 'resumo') credito(x);
+  // se o navegador marcar a imagem como insegura, toBlob dá SecurityError: quem chamou avisa a pessoa
+  return await new Promise((res, rej) => { try { out.toBlob(b => b ? res(b) : rej(new Error('imagem vazia')), 'image/png'); } catch (e) { rej(e); } });
+}
+// para conferir de fora (e para quem quiser exportar por script): await __retrato('resumo') -> Blob PNG
+window.__retrato = id => { const k = cards.findIndex(c => c.id === id); return k < 0 ? Promise.reject(new Error('cartão ' + id + ' não existe')) : retrato(k); };
+window.__share = SHARE.map(s => s.id);
+
+if (!CAP) {
+  let i = 0, t = 0, last = performance.now(), paused = false, T = 0, folha = false, pausaAntes = false;
+  const go = j => { if (j < 0 || j >= cards.length) return; const q = cards[i].quiz; if (q) { q.at = null; q.pick = null; } i = j; t = 0; };
+  const toqueTela = matchMedia('(pointer: coarse)').matches;
+  // no celular, o compartilhar do sistema (Instagram, salvar imagem); no computador, o download
+  const baixar = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); };
+  async function entregar(itens) {
+    const files = itens.map(o => new File([o.blob], o.nome, {type: 'image/png'}));
+    if (toqueTela && navigator.canShare && navigator.canShare({files})) {
+      try { await navigator.share({files}); return 'share'; } catch (e) { if (e.name === 'AbortError') return 'cancel'; }
+    }
+    for (let k = 0; k < itens.length; k++) { if (k) await new Promise(r => setTimeout(r, 450)); baixar(itens[k].blob, itens[k].nome); }
+    return 'download';
+  }
+  const FALHA = 'Este navegador não deixou gerar a imagem. Abra o arquivo no Chrome ou no Edge, ou tire um print: o botão de pausa segura a tela.';
+  const toast = document.createElement('div'); toast.id = 'toast'; stage.appendChild(toast);
+  let toastT = 0;
+  const aviso = (msg, ms = 2400) => { toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), ms); };
+
+  const sheet = document.createElement('div'); sheet.id = 'sheet'; sheet.style.setProperty('--ac', ACC.brasa);
+  const verbo = toqueTela ? 'Compartilhar' : 'Salvar';
+  sheet.innerHTML = `<h2>Leve pro seu <i>story.</i></h2>
+    <div class="sub">${toqueTela ? 'Toque num cartão pra compartilhar.' : 'Clique num cartão pra salvar a imagem.'}<br>Em 1080×1920, do tamanho do story.</div>
+    <div class="grid">${SHARE.map(s => `<button class="th" data-id="${s.id}"><span class="ld">preparando…</span><span class="nm">${s.nome}</span></button>`).join('')}</div>
+    <div class="err"></div>
+    <div class="sbar"><button class="pri" disabled>${verbo} ${SHARE.length > 1 ? 'as ' + SHARE.length : 'a imagem'}</button><button class="sec">Fechar</button></div>`;
+  stage.appendChild(sheet);
+  const blobs = {};
+  let gerando = null;
+  const gerarTodas = () => gerando || (gerando = (async () => {
+    for (const s of SHARE) {
+      if (blobs[s.id]) continue;
+      const th = $(`.th[data-id="${s.id}"]`, sheet);
+      try {
+        blobs[s.id] = await retrato(s.idx);
+        const im = new Image(); im.alt = s.nome; im.src = URL.createObjectURL(blobs[s.id]); th.prepend(im);
+        const ld = $('.ld', th); if (ld) ld.remove();
+      } catch (e) {
+        const err = $('.err', sheet); err.textContent = FALHA; err.style.display = 'block';
+        gerando = null; return;
+      }
+    }
+    $('.pri', sheet).disabled = false;
+  })());
+  const arquivos = lista => lista.filter(s => blobs[s.id]).map(s => ({blob: blobs[s.id], nome: nomeArq(cards[s.idx], SHARE.indexOf(s) + 1)}));
+  function abrirFolha() { if (folha) return; folha = true; pausaAntes = paused; paused = true; sheet.classList.add('on'); gerarTodas(); }
+  function fecharFolha() { folha = false; paused = pausaAntes; sheet.classList.remove('on'); }
+  sheet.addEventListener('pointerdown', ev => ev.stopPropagation());
+  sheet.addEventListener('click', async ev => {
+    const th = ev.target.closest('.th'), b = ev.target.closest('button');
+    if (th) {
+      const s = SHARE.find(q => q.id === th.dataset.id);
+      if (!blobs[s.id]) return;
+      if (await entregar(arquivos([s])) !== 'cancel') th.classList.add('ok');
+    } else if (b && b.classList.contains('pri')) {
+      if (await entregar(arquivos(SHARE)) !== 'cancel') $$('.th', sheet).forEach(q => { if (blobs[q.dataset.id]) q.classList.add('ok'); });
+    } else if (b && b.classList.contains('sec')) fecharFolha();
+  });
+
+  // o botão do pôster, no fim
+  const cta = document.createElement('div'); cta.className = 'cta';
+  cta.innerHTML = `<button>${shareIco}<span>Salvar pra story</span></button>`;
+  stage.appendChild(cta);
+  cta.addEventListener('pointerdown', ev => ev.stopPropagation());
+  cta.addEventListener('click', abrirFolha);
+
+  // o ícone do topo: o cartão da vez, como imagem (no pôster, abre a folha com todos)
+  $('.ibtn.sh', chrome).addEventListener('pointerdown', ev => ev.stopPropagation());
+  $('.ibtn.sh', chrome).addEventListener('click', async () => {
+    if (cards[i].id === 'resumo') { abrirFolha(); return; }
+    const antes = paused; paused = true;
+    aviso('Preparando a imagem…', 9000);
+    try {
+      const blob = await retrato(i);
+      const r = await entregar([{blob, nome: nomeArq(cards[i])}]);
+      if (r === 'download') aviso('Imagem salva nos seus downloads'); else toast.classList.remove('on');
+    } catch (e) { aviso(FALHA, 6000); }
+    paused = antes;
+  });
+
+  stage.addEventListener('pointerdown', ev => {
+    if (folha) return;
+    const c = cards[i], pill = ev.target.closest('[data-q]');
+    if (c.quiz && pill) { if (c.quiz.at == null) { c.quiz.pick = +pill.dataset.q; c.quiz.at = t; c.dur = t + 2.9; } return; }
+    const s = stage.getBoundingClientRect();
+    if (ev.clientX - s.left < s.width * .3) go(i - 1); else go(i + 1);
+  });
+  addEventListener('keydown', ev => {
+    if (folha) { if (ev.key === 'Escape') fecharFolha(); return; }
+    if (ev.key === 'ArrowRight') go(i + 1);
+    else if (ev.key === 'ArrowLeft') go(i - 1);
+    else if (ev.key === ' ') { paused = !paused; ev.preventDefault(); }
+  });
+  $('.ibtn.ps', chrome).addEventListener('pointerdown', ev => { ev.stopPropagation(); paused = !paused; });
+  (function loop(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now; T += dt;
+    if (!paused) {
+      t += dt;
+      const c = cards[i];
+      const espera = c.quiz && c.quiz.at == null;   // o jogo espera o chute; tocar fora das pílulas (ou a seta) pula
+      if (espera && t > c.dur - .05) t = c.dur - .05;
+      if (!espera && t >= c.dur && i < cards.length - 1) go(i + 1);
+    }
+    show(i, Math.min(t, cards[i].dur), T);
+    cta.classList.toggle('on', !folha && cards[i].id === 'resumo' && t > 2.2);
+    requestAnimationFrame(loop);
+  })(last);
+} else {
+  window.__seek(0);
+}
+</script>
+</body>
+</html>
