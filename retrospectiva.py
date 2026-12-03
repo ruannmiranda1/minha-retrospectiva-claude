@@ -2,7 +2,9 @@
 """Minha retrospectiva com Claude: coleta os números e monta a página animada.
 
   python3 retrospectiva.py coletar [--ano 2026] [--tz America/Sao_Paulo]
-  python3 retrospectiva.py montar --arroba @seu.perfil [--palavra RETRO] [--balao "Faz tudo"]
+  python3 retrospectiva.py montar --arroba @seu.perfil [--palavra RETRO] [--balao "Faz tudo"] [--primeiro-pedido]
+
+A pasta de saída é ./saida (ou a de --saida / RETRO_SAIDA). A nota do Claude, se existir, fica em <saida>/nota.txt.
 
 Depois, para o vídeo: `npm install` e `node render/gravar.mjs` (veja o README).
 Tudo roda no seu computador. Nada é enviado para lugar nenhum.
@@ -16,13 +18,13 @@ import subprocess
 import sys
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
-SAIDA = os.path.join(RAIZ, "saida")
+SAIDA = os.environ.get("RETRO_SAIDA") or os.path.join(RAIZ, "saida")
 FONTES = [
     ("Jakarta", "PlusJakartaSans.ttf", "truetype", "font/ttf", "200 800"),
     ("JetBrains Mono", "JetBrainsMono.woff", "woff", "font/woff", "100 900"),
 ]
 # o que o wrapped.py guarda e não deve ir para uma página que a pessoa vai mostrar
-PRIVADO = ("projetos", "primeiro_prompt", "nota")
+PRIVADO = ("projetos", "nota")
 
 
 def coletar(a):
@@ -51,6 +53,12 @@ def montar(a):
         sys.exit(2)
     for k in PRIVADO:
         dados.pop(k, None)
+    if not a.primeiro_pedido:
+        dados.pop("primeiro_prompt", None)
+    nota = os.path.join(SAIDA, "nota.txt")
+    if os.path.exists(nota):
+        with open(nota, encoding="utf-8") as fh:
+            dados["nota"] = fh.read().strip()[:600] or None
     dados.get("fonte", {}).pop("pasta", None)
     dados["extra"] = extras
     cfg_arq = os.path.join(SAIDA, "config.json")
@@ -67,6 +75,7 @@ def montar(a):
     with open(cfg_arq, "w", encoding="utf-8") as fh:
         json.dump(cfg, fh, ensure_ascii=False, indent=1)
     dados["fecho"] = cfg
+    dados["autor"] = cfg.get("arroba", "")
 
     css = []
     for familia, arq, fmt, mime, pesos in FONTES:
@@ -88,6 +97,7 @@ def montar(a):
 
 def main():
     ap = argparse.ArgumentParser(description="minha retrospectiva com Claude")
+    ap.add_argument("--saida", help="pasta de saída (padrão: ./saida)")
     sub = ap.add_subparsers(dest="passo", required=True)
     c = sub.add_parser("coletar", help="lê o histórico do Claude Code e grava só contagens")
     c.add_argument("--ano", type=int, default=dt.date.today().year)
@@ -96,7 +106,11 @@ def main():
     m.add_argument("--arroba", help="o seu @, no fecho")
     m.add_argument("--palavra", help="palavra do 'Comente PALAVRA que eu te mando como gerar o seu' (vazio = sem chamada)")
     m.add_argument("--balao", help="texto do balão do maior pedido (padrão: Maior pedido)")
+    m.add_argument("--primeiro-pedido", action="store_true", help="mostra o texto do seu primeiro pedido do ano (fica de fora por padrão)")
     a = ap.parse_args()
+    if a.saida:
+        global SAIDA
+        SAIDA = os.path.abspath(os.path.expanduser(a.saida))
     {"coletar": coletar, "montar": montar}[a.passo](a)
 
 
