@@ -1,0 +1,16 @@
+{
+  "name": "minha-retrospectiva-claude",
+  "private": true,
+  "type": "module",
+  "description": "O seu ano com o Claude Code em vídeo 1080×1920, feito no seu computador.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "telas": "node render/gravar.mjs --telas",
+    "video": "node render/gravar.mjs"
+  },
+  "dependencies": {
+    "@puppeteer/browsers": "3.3.1",
+    "puppeteer-core": "26.0.0"
+  }
+}
