@@ -1,7 +1,9 @@
 // Grava saida/retrospectiva.html como vídeo 1080×1920 a 30 quadros, com a trilha de efeitos.
 //   node render/gravar.mjs            vídeo completo: saida/minha-retrospectiva.mp4 (+ versão leve, até ~25 MB)
 //   node render/gravar.mjs --telas    só um quadro de cada cartão: saida/telas.jpg (para conferir antes)
+//   node render/gravar.mjs --telas --pagina   as telas da página interativa (com o jogo e o "mais uma coisa")
 //   node render/gravar.mjs --sem-som  vídeo sem a trilha
+//   --saida <pasta>                    outra pasta de saída (padrão: ./saida ou RETRO_SAIDA)
 // Precisa de Node 20+, FFmpeg e `npm install`. O navegador headless é baixado na primeira vez,
 // a não ser que CHROME_PATH aponte para um Chrome ou Chromium já instalado.
 import { spawn, spawnSync } from 'node:child_process';
@@ -13,9 +15,11 @@ import puppeteer from 'puppeteer-core';
 import { install, computeExecutablePath, Browser, detectBrowserPlatform, resolveBuildId } from '@puppeteer/browsers';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SAIDA = path.join(RAIZ, 'saida');
+const argv = process.argv.slice(2);
+const iSaida = argv.indexOf('--saida');
+const SAIDA = path.resolve(iSaida >= 0 ? argv[iSaida + 1].replace(/^~/, os.homedir()) : process.env.RETRO_SAIDA || path.join(RAIZ, 'saida'));
 const PAGINA = path.join(SAIDA, 'retrospectiva.html');
-const args = new Set(process.argv.slice(2));
+const args = new Set(argv);
 const FPS = 30;
 
 if (!fs.existsSync(PAGINA)) { console.error('falta saida/retrospectiva.html: rode antes `python3 retrospectiva.py montar`'); process.exit(2); }
@@ -39,7 +43,7 @@ const ffmpeg = (a) => { const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error
 const b = await puppeteer.launch({ executablePath: await navegador(), headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', '--allow-file-access-from-files'] });
 const p = await b.newPage();
 await p.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
-await p.goto('file://' + PAGINA + '?capture', { waitUntil: 'load' });
+await p.goto('file://' + PAGINA + (args.has('--pagina') ? '?capture' : '?capture&modo=video'), { waitUntil: 'load' });
 await p.evaluate(() => window.__ready);
 const { total, cartoes, gl } = await p.evaluate(() => ({ total: window.__total, cartoes: window.__cards, gl: window.__gl }));
 if (!gl) console.error('aviso: sem WebGL neste navegador, o fundo sai liso');

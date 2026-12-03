@@ -447,17 +447,17 @@ if (INTRO) C('intro', 5.4, {pal: 'brasa', fx: {s1: [.5, -.12, 0, .26], s2: [.5, 
     <div class="tbar"><i></i><i></i><i></i><span>claude — ~/projetos</span></div>
     <div class="tbody">
       <div class="tbox">${spark(42, CLAY)}<b>Claude Code</b><span>~/projetos</span></div>
-      <div class="tl cmd"><span class="cl">&gt;</span> <span data-type="/claude-wrapped" data-d=".7" data-cps="15"></span><span class="cur" data-blink="1" data-until="2.0"></span></div>
+      <div class="tl cmd"><span class="cl">&gt;</span> <span data-type="/minha-retrospectiva" data-d=".7" data-cps="15"></span><span class="cur" data-blink="1" data-until="2.0"></span></div>
       <div class="tl" data-a="fade" data-d="2.2" data-dur=".12"><span class="cl">●</span> lendo ${fmt(D.fonte.conversas)} conversas…</div>
       <div class="tl" data-a="fade" data-d="2.8" data-dur=".12"><span class="cl">●</span> contando tokens, skills e modelos…</div>
       <div class="tl" data-a="fade" data-d="3.4" data-dur=".12"><span class="cl">●</span> escrevendo a sua nota…</div>
-      <div class="tl ok" data-a="fade" data-d="4.1" data-dur=".12">✓ pronto. abrindo o seu wrapped</div>
+      <div class="tl ok" data-a="fade" data-d="4.1" data-dur=".12">✓ pronto. abrindo a sua retrospectiva</div>
     </div>
   </div>`);
 
-/* ===== junção: as cenas da retrospectiva no visual do wrapped =====
+/* ===== junção: os cartões da retrospectiva =====
    Números: tokens, horas, palavras, paralelo, maior pedido e ações vêm do meus-numeros.json (kit);
-   pedidos, dias, sequência, recorde, relógio, modelos, skills e personalidade vêm do wrapped. */
+   pedidos, dias, sequência, recorde, relógio, modelos, skills e personalidade vêm de coleta/wrapped.py. */
 const X = D.extra || {}, FE = D.fecho || {};
 const g0 = (o, k, d = 0) => (o && o[k] != null ? o[k] : d);
 const KIT = {tokens: g0(X.tokens, 'total'), cache: g0(X.tokens, 'pct_cache'), saida: g0(X.tokens, 'saida'),
@@ -484,6 +484,35 @@ C('abertura', 5.8, {pal: 'brasa', fx: {s1: [.5, .425, .6, .8], s2: [.5, 2.6, 0, 
   </div></div>
   <div class="c d ac" style="top:1370px;font-size:80px;white-space:nowrap" data-lines data-d="1.2" data-wg="900,560">Meu ano com <i>o Claude.</i></div>
   <div class="c" style="top:1512px" data-a="up" data-d="1.9"><span class="pillcap">Material: <b style="color:#FAF9F5;font-weight:600">${fmt(N.pedidos)} pedidos</b><br>em ${D.dias.ativos} dias.</span></div>`);
+
+/* 1b · o primeiro pedido (só com montar --primeiro-pedido) */
+if (D.primeiro_prompt && D.primeiro_prompt.texto) {
+  const tx = D.primeiro_prompt.texto, cps = Math.max(18, tx.length / 2.4), tEnd = 1.9 + tx.length / cps;
+  const fs = tx.length > 150 ? 46 : tx.length > 90 ? 58 : tx.length > 44 ? 72 : 88;
+  C('comeco', Math.max(6.8, tEnd + 3.2), {pal: 'ceu', fx: {...EDGES}, pulse: [[tEnd + .35, .837, .662]],
+    ev: [['cartao', 1.0], ['digita', 1.9, {dur: tEnd - 1.9}], ['envia', tEnd + .25]]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Onde tudo começou</div>
+  <div class="c num iv" style="top:392px;font-size:120px;--w:820;--s:70;white-space:nowrap" data-lines data-d=".2">${dia(D.primeiro_prompt.data)}.</div>
+  <div class="c d ac" style="top:580px;font-size:74px;--w:520;--o:72" data-lines data-d=".5" data-st=".1">Meu primeiro pedido|de ${ANO} foi este:</div>
+  <div class="composer paper" data-from="0,300,3,.94" data-d="1.0" data-dur=".9">
+    <div class="ctext" style="font-size:${fs}px"><span data-type="${esc(tx)}" data-d="1.9" data-cps="${cps.toFixed(1)}"></span><span class="caret" data-blink="1" data-until="${tEnd.toFixed(2)}"></span></div>
+    <div class="cbar"><span class="cchip">${spark(34, CLAY)} Claude</span><span class="send" data-press="${(tEnd + .25).toFixed(2)}"><svg width="44" height="48" viewBox="0 0 40 44"><path d="M20 40 V6 M5 20 L20 5 L35 20" fill="none" stroke="#FAF9F5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+  </div>
+  <div class="c cap" style="top:1456px" data-a="up" data-d="${(tEnd + .9).toFixed(2)}">E foi assim que o meu ano começou.</div>`);
+}
+
+/* 1c · jogo rápido (só na página: no vídeo não tem quem toque) */
+if (KIT.tokens > 0) {
+  const vals = [Math.max(1, Math.round(TOKB * .12)), Math.max(2, Math.round(TOKB * .4)), TOKB];
+  C('quiz', 6.2, {soPagina: true, pal: 'figo', fx: {...EDGES, freq: 3.4}, quiz: {ok: 2, cap: 0, vals},
+    ev: [...vals.map((v, i) => ['pilula', .9 + i * .12]), ['toque', 3.3], ['certa', 4.15, {acertou: false}]]}, `
+  <div class="c lbl" style="top:300px" data-a="fade" data-d=".1">Jogo rápido</div>
+  <div class="c d ac" style="top:420px;font-size:84px;--w:540" data-lines data-d=".2" data-st=".1">Quantos tokens|você acha que eu|gastei este ano?</div>
+  <div style="position:absolute;left:120px;right:120px;top:940px">
+    ${vals.map((v, i) => `<div class="pill" data-q="${i}" data-a="up" data-d="${(.9 + i * .12).toFixed(2)}"><span class="num">${fmt(v)}</span><small>${TKU.un}</small><span class="ok">${checkIco(PAPER)}</span></div>`).join('')}
+  </div>
+  <div class="c cap qmsg" style="top:1520px">Toque no seu chute.</div>`);
+}
 
 /* 2 · tokens (conta única por chamada) */
 if (KIT.tokens > 0) C('tokens', 7.2, {pal: 'brasa', fx: {s1: [.5, -.08, 0, .32], s2: [.5, 1.1, 0, .32], twist: 2.4, freq: 3.4, isl: .7, gain: 1.05}, pulse: [[2.1, .5, .432]], burst: [[2.15, 540, 830, 22, 640]],
@@ -693,6 +722,12 @@ if (SK.length) {
   </div></div>`);
 }
 
+/* 12b · mais uma coisa (só na página) */
+C('maisuma', 3.0, {soPagina: true, pal: 'brasa', fx: {s1: [.5, .47, .46, 1.3], s2: [.5, 2.6, 0, 0], twist: 3.2, freq: 3.6, isl: .25, gain: 1.05}, pulse: [[.1, .5, .47]],
+  ev: [['faisca', .15], ['titulo', .4]]}, `
+  <div class="c" style="top:600px;display:flex;justify-content:center" data-a="pop" data-d=".15" data-dur=".8"><div data-spin="60">${spark(170, CLAY, 12, 9, .14)}</div></div>
+  <div class="c d iv" style="top:820px;font-size:150px;--w:560" data-lines data-d=".4" data-st=".12">Mais uma|coisa.</div>`);
+
 /* 13 · personalidade */
 {
   const idx = Math.max(0, PERS.indexOf(PS.id)), long = PS.nome.length > 16;
@@ -719,6 +754,19 @@ if (SK.length) {
   <div class="c lbl" style="top:1640px;font-size:25px;letter-spacing:.08em;text-transform:none;color:${CLAY}" data-a="fade" data-d="3.4">${esc(PS.sinal)}</div>`);
 }
 
+/* 13b · a nota do Claude (saida/nota.txt, escrita pelo Claude Code no fim da coleta) */
+if (D.nota) {
+  const cps = Math.max(46, D.nota.length / 9), tN = 1.3 + D.nota.length / cps;
+  C('nota', tN + 3.4, {pal: 'brasa', fx: {s1: [.5, 1.14, 0, .34], s2: [.5, -.2, 0, .18], gain: .9},
+    ev: [['folha', .15], ['escreve', 1.3, {dur: tN - 1.3}], ['assina', tN + .25]]}, `
+  <div class="c lbl" style="top:250px" data-a="fade" data-d=".1">Uma nota do Claude</div>
+  <div style="position:absolute;left:0;top:0;transform:rotate(-1.4deg);transform-origin:540px 960px"><div class="letter paper" data-from="0,900,7,1" data-d=".15" data-dur="1.0">
+    <div style="font-family:var(--mono);font-size:22px;letter-spacing:.14em;color:rgba(0,0,0,.5);text-align:right;margin-bottom:46px">${ANO}</div>
+    <div class="tx" style="font-size:56px"><span data-type="${esc(D.nota)}" data-d="1.3" data-cps="${cps.toFixed(1)}"></span><span class="caret" data-blink="1" data-until="${tN.toFixed(2)}"></span></div>
+    <div style="position:absolute;left:76px;bottom:70px;display:flex;align-items:center;gap:22px" data-a="up" data-d="${(tN + .25).toFixed(2)}"><div data-spin="24">${spark(74, CLAY)}</div><span class="d" style="font-size:72px;--w:520;color:var(--ink)">Claude</span></div>
+  </div></div>`);
+}
+
 /* 14 · pôster */
 C('resumo', 7.0, {pal: 'brasa', fx: {s1: [.5, .5, 0, 1.5], s2: [.5, 2.6, 0, 0], twist: 2, freq: 3.2, isl: .3}, pulse: [[.2, .5, .5]],
   ev: [['poster', .1], ['numeros', .7], ...[1.0, 1.1, 1.2, 1.3, 1.4].map(t => ['linha', t]), ['fim', 1.8]]}, `
@@ -734,7 +782,7 @@ C('resumo', 7.0, {pal: 'brasa', fx: {s1: [.5, .5, 0, 1.5], s2: [.5, 2.6, 0, 0], 
     <div class="prow" data-a="up" data-d="1.2"><span>Maior sequência</span><b>${D.dias.maior_sequencia} dias</b></div>
     <div class="prow" data-a="up" data-d="1.3"><span>Recorde num dia</span><b>${fmt(BD.pedidos)} pedidos</b></div>
     <div class="prow" data-a="up" data-d="1.4"><span>Personalidade</span><b class="it" style="font-size:44px">${esc(PS.nome)}</b></div>
-    <div style="position:absolute;left:66px;right:66px;bottom:46px;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:21px;line-height:1.45;color:rgba(26,25,21,.55)" data-a="fade" data-d="1.8"><span>feito no meu computador<br>visual: claude-wrapped · @ofelipemart</span><span style="text-align:right;color:var(--ink);font-weight:600;font-size:26px">${EU}</span></div>
+    <div style="position:absolute;left:66px;right:66px;bottom:46px;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:21px;line-height:1.45;color:rgba(26,25,21,.55)" data-a="fade" data-d="1.8"><span>feito no meu computador<br>com o Claude Code</span><span style="text-align:right;color:var(--ink);font-weight:600;font-size:26px">${EU}</span></div>
   </div>`);
 
 /* 15 · fecho: com chamada para comentar, ou só o @ */
@@ -748,6 +796,9 @@ C('fecho', 6.6, {pal: 'brasa', fx: {s1: [.5, .47, .46, 1.3], s2: [.5, 2.6, 0, 0]
   <div class="c d iv" style="top:500px;font-size:128px;--w:640;white-space:nowrap" data-lines data-d=".2" data-st=".12">Meu ano|com o Claude.</div>
   <div class="c" style="top:1000px;display:flex;justify-content:center" data-a="pop" data-d="1.0" data-dur=".8"><div data-spin="40">${spark(160, CLAY, 12, 9, .14)}</div></div>
   <div class="c num iv" style="top:1340px;font-size:${EU.length > 16 ? 80 : EU.length > 13 ? 92 : 110}px;--w:820;--s:70" data-lines data-d="1.6">${esc(EU)}</div>`);
+
+// ?modo=video tira os cartões que só fazem sentido com alguém tocando na tela
+if (Q.get('modo') === 'video') for (let i = cards.length - 1; i >= 0; i--) if (cards[i].soPagina) cards.splice(i, 1);
 
 /* ---------- montagem ---------- */
 const cardsEl = $('#cards'), stage = $('#stage');
@@ -940,7 +991,7 @@ const SHARE = [['tokens', 'Tokens'], ['modelo', 'Modelo do ano'], ['personalidad
   .map(([id, nome]) => ({id, nome, idx: cards.findIndex(c => c.id === id)})).filter(s => s.idx >= 0);
 const ARQ = {abertura: 'abertura', comeco: 'primeiro-pedido', dias: 'dias', quiz: 'jogo', tokens: 'tokens', horas: 'horas', modelo: 'modelo',
   skills: 'skills', recibo: 'recibo', maiordia: 'maior-dia', relogio: 'relogio', maisuma: 'mais-uma-coisa', personalidade: 'personalidade', nota: 'nota', resumo: 'poster'};
-const nomeArq = (c, n) => `claude-wrapped-${ANO}${n ? '-' + n : ''}-${ARQ[c.id] || c.id}.png`;
+const nomeArq = (c, n) => `minha-retrospectiva-${ANO}${n ? '-' + n : ''}-${ARQ[c.id] || c.id}.png`;
 const tFinal = c => Math.max(c.dur * .5, c.dur - .9);
 const imgDe = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('a imagem não abriu')); im.src = src; });
 const svgURL = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
@@ -956,15 +1007,15 @@ async function recursos() {
 }
 function fundoSemGL(x) {
   const g1 = x.createRadialGradient(540, -115, 0, 540, -115, 900);
-  g1.addColorStop(0, '#EE591B'); g1.addColorStop(.38, '#7A2E1E'); g1.addColorStop(.7, 'rgba(122,46,30,0)');
+  g1.addColorStop(0, '#007dff'); g1.addColorStop(.38, '#06204f'); g1.addColorStop(.7, 'rgba(6,32,79,0)');
   x.fillStyle = g1; x.fillRect(0, 0, 1080, 1920);
   const g2 = x.createRadialGradient(540, 2035, 0, 540, 2035, 900);
-  g2.addColorStop(0, '#EBDBBC'); g2.addColorStop(.3, '#EE591B'); g2.addColorStop(.5, '#7A2E1E'); g2.addColorStop(.74, 'rgba(122,46,30,0)');
+  g2.addColorStop(0, '#cfe3ff'); g2.addColorStop(.3, '#007dff'); g2.addColorStop(.5, '#06204f'); g2.addColorStop(.74, 'rgba(6,32,79,0)');
   x.fillStyle = g2; x.fillRect(0, 0, 1080, 1920);
 }
 // a assinatura dos cartões que não são o pôster (o pôster já tem a dele)
 function credito(x) {
-  const txt = 'Claude Wrapped · ' + (D.autor ? 'skill de ' + D.autor : ANO);
+  const txt = 'Minha retrospectiva · ' + (EU || ANO);
   x.save();
   x.font = "500 26px 'JetBrains Mono', ui-monospace, monospace";
   x.textBaseline = 'middle';
