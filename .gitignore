@@ -3,3 +3,4 @@ saida/
 .DS_Store
 *.mp4
 *.wav
+__pycache__/
